@@ -6,7 +6,7 @@
  */
 
 import type { ProcessConfiguration, Pup } from "./pup.ts"
-import { readLines, StringReader } from "@std/io"
+import { TextLineStream } from "@std/streams"
 import { BaseRunner, type RunnerCallback, type RunnerResult } from "../types/runner.ts"
 import { $, type CommandChild } from "dax-sh"
 import { getAllEnv } from "@cross/env"
@@ -21,6 +21,7 @@ import { DEFAULT_REST_API_HOSTNAME } from "./configuration.ts"
  */
 class Runner extends BaseRunner {
   private process?: CommandChild
+  private killSignal?: Deno.Signal
 
   constructor(pup: Pup, processConfig: ProcessConfiguration) {
     super(pup, processConfig)
@@ -38,6 +39,12 @@ class Runner extends BaseRunner {
     }
 
     const env = await this.createEnvironmentConfig()
+
+    // A kill may have been requested while preparing, before there was anything to signal
+    if (this.killSignal) {
+      return { code: 124, signal: this.killSignal, success: false }
+    }
+
     const child = this.prepareCommand(env)
 
     this.process = child.spawn()
@@ -67,6 +74,7 @@ class Runner extends BaseRunner {
    * @param signal The signal to use when killing the process.
    */
   public kill(signal: Deno.Signal = "SIGTERM") {
+    this.killSignal = signal
     try {
       // @ts-ignore Wierd complaint about "SIGPOLL"
       this.process?.kill(signal)
@@ -85,14 +93,15 @@ class Runner extends BaseRunner {
     const logger = this.pup.logger
 
     try {
-      for await (const chunk of reader) {
-        const r = new StringReader(new TextDecoder().decode(chunk))
-        for await (const line of readLines(r)) {
-          if (category === "stderr") {
-            await logger.error(category, line, this.processConfig)
-          } else {
-            await logger.log(category, line, this.processConfig)
-          }
+      const lineStream = reader
+        .pipeThrough(new TextDecoderStream())
+        .pipeThrough(new TextLineStream())
+
+      for await (const line of lineStream) {
+        if (category === "stderr") {
+          await logger.error(category, line, this.processConfig)
+        } else {
+          await logger.log(category, line, this.processConfig)
         }
       }
     } catch (_e) {
@@ -157,6 +166,7 @@ class Runner extends BaseRunner {
    */
   private prepareCommand(env?: Record<string, string | undefined>) {
     let child = $.raw`${this.processConfig.cmd!}`.stdout("piped").stderr("piped")
+
     if (this.processConfig.cwd) child = child.cwd(this.processConfig.cwd)
     if (env) child = child.env(env)
 

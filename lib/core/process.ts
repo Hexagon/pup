@@ -161,8 +161,8 @@ class Process {
       return
     }
 
-    // Do not start if running and overrun isn't enabled
-    if (this.status === ApiProcessState.RUNNING && !this.config.overrun) {
+    // Do not start if starting/running and overrun isn't enabled
+    if ((this.status === ApiProcessState.RUNNING || this.status === ApiProcessState.STARTING) && !this.config.overrun) {
       logger.log("blocked", `Process still running, refusing to start`, this.config)
       return
     }
@@ -412,9 +412,12 @@ class Process {
   }
 
   private setupWatch = async (paths: string[]) => {
+    // Stop any previous watcher, start() is called on every (re)start, including after crashes
+    this.watcher?.stop()
     const config = this.pup.configuration.watcher
-    this.watcher = new Watcher({ ...config, paths })
-    for await (const watchEvent of this.watcher) {
+    const watcher = new Watcher({ ...config, paths })
+    this.watcher = watcher
+    for await (const watchEvent of watcher) {
       if (watchEvent.some((_) => _.type.includes("modify"))) {
         this.pup.logger.log("watcher", "File change detected", this.config)
         this.pup.events.emit("process_watch", {

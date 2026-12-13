@@ -50,9 +50,9 @@ class Pup {
   public plugins: Plugin[] = []
   private requestTerminate = false
 
-  private watchdogTimer?: number
+  private watchdogTimer?: ReturnType<typeof setTimeout>
 
-  private maintenanceTimer?: number
+  private maintenanceTimer?: ReturnType<typeof setTimeout>
 
   public temporaryStoragePath?: string
   public persistentStoragePath?: string
@@ -267,11 +267,14 @@ class Pup {
         // Handle initial starts
         if (config.autostart && status.status === ApiProcessState.CREATED) {
           process.start("autostart")
+          continue
         }
 
         // Handle pending restart
+        // - skip the remaining checks for this process, as `status` is stale after starting
         if (status.status !== ApiProcessState.STOPPING && process.isPendingRestart()) {
           process.start(process["pendingRestartReason"])
+          continue
         }
 
         // Handle restarts
@@ -279,7 +282,15 @@ class Pup {
           const msSinceExited = status.exited ? (new Date().getTime() - status.exited?.getTime()) : Infinity
 
           // Default restart delay to 10000ms, except when watching
-          const restartDelay = config.restartDelayMs ?? config.watch ? 500 : 10000
+          const baseRestartDelay = config.restartDelayMs ?? (config.watch ? 500 : 10000)
+
+          // Calculate exponential backoff if restartBackoffMs is configured
+          let restartDelay = baseRestartDelay
+          if (config.restartBackoffMs !== undefined && status.restarts && status.restarts > 0) {
+            // Exponential backoff: delay = baseDelay * (2 ^ restarts), capped at restartBackoffMs
+            const exponentialDelay = baseRestartDelay * Math.pow(2, status.restarts - 1)
+            restartDelay = Math.min(exponentialDelay, config.restartBackoffMs)
+          }
 
           // Always restart if restartpolicy is undefined and autostart is true
           const restartPolicy = config.restart ?? ((config.autostart || config.watch) ? "always" : undefined)
@@ -403,15 +414,16 @@ class Pup {
 
     // Schedule next maintenance
     // - also make maintenance timer non-blocking using Deno.unrefTimer
-    this.maintenanceTimer = setTimeout(() => {
+    const maintenanceTimer = setTimeout(() => {
       this.maintenance()
     }, MAINTENANCE_INTERVAL_MS)
+    this.maintenanceTimer = maintenanceTimer
     if (CurrentRuntime === Runtime.Deno) {
-      Deno.unrefTimer(this.maintenanceTimer)
+      Deno.unrefTimer(maintenanceTimer)
       // @ts-ignore unref exists in node and bun
-    } else if (this.maintenanceTimer?.unref) {
+    } else if (maintenanceTimer?.unref) {
       // @ts-ignore unref exists in node and bun
-      this.maintenanceTimer.unref()
+      maintenanceTimer.unref()
     }
   }
 

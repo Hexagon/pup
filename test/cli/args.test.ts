@@ -142,3 +142,19 @@ test("checkArguments should throw error when both --cmd and -- is specified", ()
     "'--cmd', '--worker' and '--' cannot be used at the same time.",
   )
 })
+
+test("--version takes a value when used with upgrade or setup", () => {
+  for (const inputArgs of [["upgrade", "--version", "1.0.5-dev.0"], ["upgrade", "--version=1.0.5-dev.0"], ["setup", "-v", "1.0.5-dev.0"]]) {
+    const parsedArgs = parseArguments(inputArgs)
+    assertEquals(parsedArgs.get("version"), "1.0.5-dev.0")
+    assertEquals(parsedArgs.getLoose(), [inputArgs[0]])
+  }
+})
+
+test("Bare --version and -v are still detected", () => {
+  for (const inputArgs of [["--version"], ["-v"]]) {
+    const parsedArgs = parseArguments(inputArgs)
+    assertEquals(parsedArgs.count("version"), 1)
+    assertEquals(parsedArgs.get("version"), undefined)
+  }
+})
