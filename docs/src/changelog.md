@@ -11,7 +11,16 @@ All notable changes to this project will be documented in this section.
 
 ## [Unreleased]
 
-## [1.0.5-dev.0] - Unreleased
+## [1.0.5] - 2026-12-13
+
+Includes everything from 1.0.5-dev.0 below, plus:
+
+- fix(cli): `pup upgrade --version <version>` and `pup setup --version <version>` no longer fail with "Cannot parse version: true"
+- fix(upgrade): Remove `1.0.3-canary`, which was never published, from the version inventory, so `--channel prerelease` works again
+- docs: Minimum Deno version is 2.0.0, and the `stable` channel is no longer described as empty
+- fix(cli): Point the changelog link shown after install/upgrade to https://pup.56k.guru/changelog/
+
+## [1.0.5-dev.0] - 2026-11-10
 
 - feat(core): Add exponential backoff for process restarts via `restartBackoffMs` configuration option to prevent rapid restart loops
 - fix(core): Expose `PUP_CLUSTER_PORT` to cluster instances whenever `startPort` is set, even without `commonPort` ([#71](https://github.com/Hexagon/pup/issues/71))

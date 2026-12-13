@@ -79,7 +79,7 @@ Full examples available at [/docs/src/examples](/docs/src/examples)
 
 ## Release channels
 
-- `stable`: This channel is currently empty, but will provide stable releases of Pup in the future. It is recommended for production environments where stability is a priority.
+- `stable`: Stable releases of Pup. It is recommended for production environments where stability is a priority.
 
 - `prerelease`: This channel offers pre-release versions of Pup that include new features and improvements. It is suitable for users who want to test the latest enhancements before they are officially
   released.
