@@ -95,7 +95,7 @@ async function main() {
   /**
    * Base argument: version
    */
-  if (checkedArgs.get("version") !== undefined || baseArgument === "version") {
+  if (checkedArgs.count("version") > 0 || baseArgument === "version") {
     printHeader()
     exit(0)
   }

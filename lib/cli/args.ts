@@ -29,7 +29,9 @@ function parseArguments(args: string[]): ArgsParser {
     "upgrade": "update",
     "e": "env",
   }
-  const boolean = ["setup", "upgrade", "help", "version", "autostart", "dry-run"]
+  // Note: "version" is intentionally not boolean, as `--version <version>` takes a value
+  // when used together with setup/upgrade. A bare `--version` is detected with `count("version")`.
+  const boolean = ["setup", "upgrade", "help", "autostart", "dry-run"]
   return new ArgsParser(args, { aliases, boolean })
 }
 
