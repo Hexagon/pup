@@ -91,6 +91,11 @@ Full examples available at [/docs/src/examples](/docs/src/examples)
 
 Each channel serves different purposes, so choose the one that best fits your needs and requirements.
 
+## Where Pup is published
+
+Pup is published on [JSR](https://jsr.io/@pup/pup) as `@pup/pup`, which is the official distribution channel. The `@hexagon/pup` package on npm (last version `1.0.0-rc.45`) and the `pup` module on
+deno.land/x (last version `1.0.4`) are discontinued and no longer updated. Use JSR.
+
 ## Contributions and Development
 
 Contributions to Pup are very welcome! Please read [the contributing section](https://pup.56k.guru/contributing/) of the manual, fork the repository, make your changes, and submit a pull request.

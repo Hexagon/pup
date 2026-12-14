@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this section.
 
 ## [Unreleased]
 
+- docs: Describe where Pup is published, and that the npm and deno.land/x packages are discontinued
+
 ## [1.0.5] - 2026-12-13
 
 Includes everything from 1.0.5-dev.0 below, plus:
