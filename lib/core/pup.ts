@@ -120,7 +120,7 @@ class Pup {
     for (const cleanupFilePath of this.cleanupQueue) {
       try {
         await rm(cleanupFilePath, { recursive: true })
-        this.logger.info("cleanup", `${cleanupFilePath} removed.`)
+        await this.logger.info("cleanup", `${cleanupFilePath} removed.`)
       } catch (_e) {
         // Ignore errors
       }
