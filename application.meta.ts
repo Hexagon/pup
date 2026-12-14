@@ -8,7 +8,7 @@
  * - `name`: The name of the application (e.g., "pup").
  * - `version`: The current version of the application (e.g., "1.0.0-beta.33").
  * - `url`: The URL to access the released Pup source code for the specified version. $VERSION will be replaced by the value of the `version` property when used.
- * - `canary_url`: The URL to access the latest version of Pup in the `main` branch of the GitHub repository, used for the `canary` release channel.
+ * - `canary_url`: The URL to access the latest version of Pup in the `dev` branch of the GitHub repository, used for the `canary` release channel.
  * - `deno`: Minimum stable version of Deno required to run Pup (without --unstable flag). Set to `null` if the current version cannot be run without `--unstable`.
  * - `deno_unstable`: Minimum version of Deno required to run Pup (with --unstable flag). This allows the user to run Pup with experimental features or using an older version of Deno.
  * - `repository`: The URL of the GitHub repository for Pup.
