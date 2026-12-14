@@ -73,9 +73,9 @@ async function main() {
    *
    * setup is a special command used as the pup installer, to install pup as a system cli command
    */
-  const upgradeCondition = checkedArgs.get("setup") || baseArgument === "setup"
-  const setupCondition = checkedArgs.get("upgrade") || baseArgument === "upgrade" || baseArgument === "update"
-  if (upgradeCondition || setupCondition) {
+  const setupCondition = checkedArgs.get("setup") || baseArgument === "setup"
+  const upgradeCondition = checkedArgs.get("upgrade") || baseArgument === "upgrade" || baseArgument === "update"
+  if (setupCondition || upgradeCondition) {
     try {
       await upgrade(
         checkedArgs.get("version"),
@@ -86,7 +86,7 @@ async function main() {
         setupCondition as boolean,
       )
     } catch (e) {
-      console.error(`Could not ${setupCondition ? "enable-service" : "upgrade"} pup, error: ${e instanceof Error ? e.message : "Unknown"}`)
+      console.error(`Could not ${setupCondition ? "install" : "upgrade"} pup, error: ${e instanceof Error ? e.message : "Unknown"}`)
     }
     // upgrader(...) will normally handle exiting with signal 0, so we exit with code 1 if getting here
     exit(1)
