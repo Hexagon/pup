@@ -207,7 +207,14 @@ export async function upgrade(
   const installCmd = []
 
   installCmd.push("install")
-  installCmd.push("-qfrg") // Quite, Reload, Force reinstall, Global
+  installCmd.push("-qfg") // Quiet, Force reinstall, Global
+  // Only reload what is needed. A global `-r` also reloads the npm cache, which rewrites native addons
+  // (cbor-extract, loaded by cbor-x via @cross/kv) in place while this process, or a running pup service,
+  // has them loaded, causing a segfault (#113). Versioned jsr urls are immutable and need no reload.
+  // Note: Deno matches --reload prefixes only without a trailing slash.
+  if (canaryInstall) {
+    installCmd.push(`--reload=${versions.canary_url.substring(0, versions.canary_url.lastIndexOf("/"))}`)
+  }
   if (allPermissions || !requestedVersion?.default_permissions) {
     installCmd.push("-A") // All permissions
   } else {
