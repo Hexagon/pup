@@ -1,6 +1,6 @@
 # Pup - Universal Process Manager
 
-![PUP](https://cdn.jsdelivr.net/gh/hexagon/pup@master/docs/src/resources/pup_dark.png)
+![PUP](https://cdn.jsdelivr.net/gh/hexagon/pup@main/docs/src/resources/pup_dark.png)
 
 Pup is a powerful universal process manager developed with JavaScript, designed to keep your scripts, applications and services alive.
 
