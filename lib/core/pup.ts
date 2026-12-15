@@ -135,7 +135,8 @@ class Pup {
 
   public init = async (): Promise<void> => {
     // Intialize logging
-    await this.logger.init()
+    // Main process: clear any stale ledger lock left by a previous crash
+    await this.logger.init(true)
 
     // Initialize api
     await this.api()
