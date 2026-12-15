@@ -469,6 +469,7 @@ async function main() {
     } else {
       console.error("No logs found.")
     }
+    await logger.cleanup()
     return exit(0)
   }
 

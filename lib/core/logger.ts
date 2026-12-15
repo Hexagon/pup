@@ -40,11 +40,19 @@ class Logger {
     this.kv = new KV({ autoSync: false })
   }
 
-  public async init(): Promise<void> {
+  /**
+   * Open the log store.
+   *
+   * @param forceUnlock Forcefully unlock the ledger in case of a stale lock. Only the main pup process may do this
+   *                    (there are other means of preventing multiple running instances). Other readers, such as the
+   *                    `pup logs` cli command, must not, as they could remove a lock held by the running instance (#114).
+   */
+  public async init(forceUnlock = false): Promise<void> {
     await this.kv.open(this.storeName!)
 
-    // Forcefully unlock ledger in case of a stale lock, this can be done as there is other means of preventing multiple running instances
-    await this.kv.forceUnlockLedger()
+    if (forceUnlock) {
+      await this.kv.forceUnlockLedger()
+    }
   }
 
   // Used for attaching the logger hook

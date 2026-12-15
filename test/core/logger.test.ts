@@ -162,3 +162,20 @@ test("Logger - getLogContents: Fetch logs by process ID and time range", async (
 
   await logger.cleanup()
 })
+
+test("Logger - init only force unlocks the ledger when asked to (#114)", async () => {
+  const storeName = await tempfile()
+  for (const [forceUnlock, expectedCalls] of [[false, 0], [true, 1]] as const) {
+    const logger = new Logger({}, storeName)
+    const kv = (logger as unknown as { kv: { forceUnlockLedger: () => Promise<void> } }).kv
+    let calls = 0
+    const original = kv.forceUnlockLedger.bind(kv)
+    kv.forceUnlockLedger = async () => {
+      calls++
+      await original()
+    }
+    await logger.init(forceUnlock)
+    assertEquals(calls, expectedCalls)
+    await logger.cleanup()
+  }
+})
