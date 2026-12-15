@@ -80,6 +80,11 @@ function denoVersionCheck(requiredVersion: string | null): boolean {
   }
 }
 
+/** Command that runs the current Deno binary, so upgrades work when deno is not on PATH. */
+export function denoInstallCommand(args: string[]): Deno.Command {
+  return new Deno.Command(Deno.execPath(), { args })
+}
+
 export async function upgrade(
   version: string | undefined,
   channelName: string | undefined,
@@ -230,14 +235,9 @@ export async function upgrade(
   installCmd.push("-n", "pup") // Installed command name = pup
   installCmd.push(canaryInstall ? versions.canary_url : (requestedVersion as Version).url)
 
-  console.info(`\nRunning: deno ${installCmd.join(" ")}`)
+  console.info(`\nRunning: ${Deno.execPath()} ${installCmd.join(" ")}`)
 
-  const childProcess = new Deno.Command(
-    "deno",
-    {
-      args: installCmd,
-    },
-  )
+  const childProcess = denoInstallCommand(installCmd)
 
   const process = childProcess.spawn()
   process.ref()
@@ -252,7 +252,7 @@ export async function upgrade(
     }
     exit(0)
   } else {
-    console.log(`\n${upgradeOrDowngradingAction} automatically failed! Try running the installation command manually: \n\ndeno ${installCmd.join(" ")}\n`)
+    console.log(`\n${upgradeOrDowngradingAction} automatically failed! Try running the installation command manually: \n\n${Deno.execPath()} ${installCmd.join(" ")}\n`)
     exit(1)
   }
 }
