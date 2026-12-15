@@ -4,8 +4,8 @@
  * @file test/cli/upgrade.test.ts
  */
 
-import { getVersions } from "../../lib/cli/upgrade.ts"
-import { assertEquals, assertRejects } from "@std/assert"
+import { denoInstallCommand, getVersions } from "../../lib/cli/upgrade.ts"
+import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert"
 import { test } from "@cross/test"
 
 const INVENTORY = {
@@ -41,4 +41,22 @@ test("Version inventory reports all sources when every one fails", async () => {
   await withServer(() => new Response("nope", { status: 500 }), async (base) => {
     await assertRejects(() => getVersions(false, [`${base}/a`, `${base}/b`]), Error, `${base}/b: HTTP 500`)
   })
+})
+
+test("denoInstallCommand spawns the running Deno binary when deno is not on PATH", async () => {
+  const originalPath = Deno.env.get("PATH")
+  const emptyDir = await Deno.makeTempDir()
+  try {
+    Deno.env.set("PATH", emptyDir)
+    const output = await denoInstallCommand(["--version"]).output()
+    assertEquals(output.success, true)
+    assertStringIncludes(new TextDecoder().decode(output.stdout), "deno")
+  } finally {
+    if (originalPath === undefined) {
+      Deno.env.delete("PATH")
+    } else {
+      Deno.env.set("PATH", originalPath)
+    }
+    await Deno.remove(emptyDir, { recursive: true })
+  }
 })
