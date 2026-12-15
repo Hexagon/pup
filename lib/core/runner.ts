@@ -183,7 +183,8 @@ class Runner extends BaseRunner {
     try {
       result = await this.process
     } catch (e) {
-      if (e instanceof Error && e.message.includes("124")) {
+      // A stop/kill was requested by pup: whatever exit code the signal produced (124, 143, 137 ...), treat it as a manual stop
+      if (this.killSignal || (e instanceof Error && e.message.includes("124"))) {
         result = {
           code: 124,
           signal: null,
