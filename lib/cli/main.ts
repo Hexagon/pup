@@ -328,6 +328,10 @@ async function main() {
       exit(0)
     } catch (e) {
       console.error(`Could not install service, error: ${e instanceof Error ? e.message : "Unknown"}`)
+      // A user mode service can not be installed for root, point to --system (#66)
+      if (!system && isRootUser()) {
+        console.error("Hint: you are running as root, which user mode services do not support. Try `pup enable-service --system`, or run as a regular user.")
+      }
       exit(1)
     }
   }
@@ -621,3 +625,14 @@ async function main() {
 }
 
 export { main }
+
+/**
+ * Returns true when running as root on a system that reports user ids, false otherwise (also on Windows, or if the uid can not be read)
+ */
+export function isRootUser(): boolean {
+  try {
+    return Deno.uid() === 0
+  } catch (_e) {
+    return false
+  }
+}

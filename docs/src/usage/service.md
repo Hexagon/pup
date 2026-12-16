@@ -26,6 +26,8 @@ supported with launchd or systemd.
 
 > **Note** This mode is only supported with systemd or launchd, but will work witout root privileges. { .note }
 
+> **Note** If you are logged in as root, for example in a container, use the System Mode Installation below. { .note }
+
 1. If using systemd, enable `linger` for your user to run user services without being logged in:
 
 `sudo loginctl enable-linger username`
