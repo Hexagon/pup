@@ -15,11 +15,11 @@ import { mktempdir, readFile } from "@cross/fs"
 import { join } from "@std/path/join"
 
 // Version inventory sources, tried in order
-// - The dev branch on GitHub is updated as part of every release (stable and pre-release)
+// - Read the release inventory from main so changes on dev do not affect upgrades
 // - deno.land/x is kept as a fallback, it only updates if tags are mirrored there
 //   (jsr.io can not be used until https://github.com/jsr-io/jsr/issues/382 is resolved)
 const VERSION_INVENTORY_URLS = [
-  "https://raw.githubusercontent.com/Hexagon/pup/refs/heads/dev/versions.json",
+  "https://raw.githubusercontent.com/Hexagon/pup/refs/heads/main/versions.json",
   "https://deno.land/x/pup/versions.json",
 ]
 const LOCAL_VERSION_INVENTORY_FILE = "./versions.json"
