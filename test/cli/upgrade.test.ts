@@ -25,6 +25,21 @@ async function withServer(handler: (req: Request) => Response, fn: (base: string
   }
 }
 
+test("Version inventory reads main by default", async () => {
+  const originalFetch = globalThis.fetch
+  const requests: string[] = []
+  try {
+    globalThis.fetch = (input) => {
+      requests.push(new Request(input).url)
+      return Promise.resolve(Response.json(INVENTORY))
+    }
+    assertEquals(await getVersions(), INVENTORY)
+    assertEquals(requests, ["https://raw.githubusercontent.com/Hexagon/pup/refs/heads/main/versions.json"])
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
 test("Version inventory falls back to the next source when one fails", async () => {
   await withServer((req) => {
     const path = new URL(req.url).pathname
