@@ -75,3 +75,14 @@ test("denoInstallCommand spawns the running Deno binary when deno is not on PATH
     await Deno.remove(emptyDir, { recursive: true })
   }
 })
+
+for (const [command, expected] of [["upgrade", "Could not upgrade pup"], ["update", "Could not upgrade pup"], ["setup", "Could not install pup"]]) {
+  test(`A failed 'pup ${command}' is reported as '${expected}'`, async () => {
+    const { code, stderr } = await new Deno.Command(Deno.execPath(), {
+      // --local reads versions.json from the working directory, so no network is needed
+      args: ["run", "-A", "pup.ts", command, "--local", "--version", "0.0.0"],
+    }).output()
+    assertEquals(code, 1)
+    assertStringIncludes(new TextDecoder().decode(stderr), expected)
+  })
+}

@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this section.
 
 - docs: Describe where Pup is published, and that the npm and deno.land/x packages are discontinued
 - fix(upgrade): Read the version list from main instead of dev
+- fix(cli): `pup upgrade` and `pup setup` no longer use each other's messages, a failed upgrade is now reported as `Could not upgrade pup` ([#100](https://github.com/Hexagon/pup/issues/100))
 
 ## [1.0.5] - 2026-12-13
 
