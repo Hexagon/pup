@@ -24,6 +24,8 @@ All notable changes to this project will be documented in this section.
 - fix(logs): `pup logs` no longer force-unlocks the log store of a running instance ([#114](https://github.com/Hexagon/pup/issues/114))
 - fix(upgrade): `pup setup` and `pup upgrade` use the running Deno binary, so they work when `deno` is not in PATH ([#101](https://github.com/Hexagon/pup/issues/101))
 - docs(cli): `pup help` and the REST API docs state that `--expire-in` is required for `pup token`, and the help layout is fixed ([#129](https://github.com/Hexagon/pup/issues/129))
+- fix(cli): `pup run` exits within a second after termination, even when Deno would keep the process alive ~15 s after a websocket client disconnected
+  ([#134](https://github.com/Hexagon/pup/issues/134))
 
 ## [1.0.5] - 2026-12-13
 

@@ -149,3 +149,12 @@ test("A running external process stopped by pup ends as FINISHED, not ERRORED (#
 
   await pup.terminate(2500)
 })
+
+test("terminate() emits 'terminated' once cleanup is done", async () => {
+  const pup = new Pup({ processes: [{ id: "terminated-event", cmd: 'deno eval "setInterval(() => {}, 1000)"' }] })
+  await pup.init()
+  let terminated = 0
+  pup.events.on("terminated", () => terminated++)
+  await pup.terminate(0)
+  assertEquals(terminated, 1)
+})
