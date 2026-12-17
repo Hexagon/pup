@@ -19,6 +19,14 @@ All notable changes to this project will be documented in this section.
   ([#100](https://github.com/Hexagon/pup/issues/100))
 - fix(cli): `pup enable-service` suggests `--system` when a user mode install
   fails for root ([#66](https://github.com/Hexagon/pup/issues/66))
+- fix(core): Log lines written close together are no longer lost from the log
+  store, so `pup logs` shows everything that was printed
+  ([#126](https://github.com/Hexagon/pup/issues/126))
+- fix(cli): `pup upgrade` and `pup setup` no longer use each other's messages, a
+  failed upgrade is now reported as `Could not upgrade pup`
+  ([#100](https://github.com/Hexagon/pup/issues/100))
+- fix(cli): `pup enable-service` suggests `--system` when a user mode install
+  fails for root ([#66](https://github.com/Hexagon/pup/issues/66))
 - fix(core): Processes stopped by pup show `FINISHED` instead of `ERRORED`, and
   "Database not open" is no longer logged on terminate
   ([#111](https://github.com/Hexagon/pup/issues/111),

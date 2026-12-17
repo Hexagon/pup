@@ -33,6 +33,8 @@ class Logger {
   private attachedLogger?: AttachedLogger
   private storeName?: string
   private kv: KV
+  // Writes to the store are chained, @cross/kv can drop a write that starts while another one is in progress
+  private writeQueue: Promise<unknown> = Promise.resolve()
 
   constructor(globalConfiguration: GlobalLoggerConfiguration, storeName?: string) {
     this.config = globalConfiguration
@@ -53,6 +55,13 @@ class Logger {
     if (forceUnlock) {
       await this.kv.forceUnlockLedger()
     }
+  }
+
+  // Run store operations one at a time, in call order. Returns the result of the operation.
+  private serialize<T>(operation: () => Promise<T>): Promise<T> {
+    const result = this.writeQueue.then(operation)
+    this.writeQueue = result.catch(() => {})
+    return result
   }
 
   // Used for attaching the logger hook
@@ -133,7 +142,8 @@ class Logger {
           timeStamp: timeStamp,
         }
         // Append a random uuid to the key, in case two logs should arrive at the same time
-        await this.kv.defer(this.kv.set<LogEventData>(["logs_by_time", timeStamp, initiator, severity, crypto.randomUUID()], logObj))
+        const key = ["logs_by_time", timeStamp, initiator, severity, crypto.randomUUID()]
+        await this.kv.defer(this.serialize(() => this.kv.set<LogEventData>(key, logObj)))
       } catch (e) {
         console.error("Error while writing to log store", e)
       }
@@ -256,10 +266,10 @@ class Logger {
       const logsByTimeSelector: KVQuery = ["logs_by_time", { to: startTime }]
       let rowsDeleted = 0
       for await (const entry of this.kv.iterate(logsByTimeSelector)) {
-        await this.kv.defer(this.kv.delete(entry.key))
+        await this.kv.defer(this.serialize(() => this.kv.delete(entry.key)))
         rowsDeleted++
       }
-      await this.kv.defer(this.kv.vacuum())
+      await this.kv.defer(this.serialize(() => this.kv.vacuum()))
       return rowsDeleted
     } catch (error) {
       this.log("error", `Failed to purge logs from store '${this.storeName}': ${error instanceof Error ? error.message : "Unknown"}`)
