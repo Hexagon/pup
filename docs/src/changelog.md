@@ -18,6 +18,12 @@ All notable changes to this project will be documented in this section.
 - fix(core): Log lines written close together are no longer lost from the log store, so `pup logs` shows everything that was printed ([#126](https://github.com/Hexagon/pup/issues/126))
 - fix(cli): `pup monitor` streams logs again instead of exiting right away, and exits cleanly when the instance terminates ([#127](https://github.com/Hexagon/pup/issues/127))
 - fix(core): `pup status` and the API show the real exit code of a failed process instead of `1` ([#128](https://github.com/Hexagon/pup/issues/128))
+- fix(core): Processes stopped by pup show `FINISHED` instead of `ERRORED`, and "Database not open" is no longer logged on terminate ([#111](https://github.com/Hexagon/pup/issues/111),
+  [#112](https://github.com/Hexagon/pup/issues/112))
+- fix(upgrade): `pup upgrade` no longer segfaults (exit 139) after a successful install, the npm cache is no longer reloaded ([#113](https://github.com/Hexagon/pup/issues/113))
+- fix(logs): `pup logs` no longer force-unlocks the log store of a running instance ([#114](https://github.com/Hexagon/pup/issues/114))
+- fix(upgrade): `pup setup` and `pup upgrade` use the running Deno binary, so they work when `deno` is not in PATH ([#101](https://github.com/Hexagon/pup/issues/101))
+- docs(cli): `pup help` and the REST API docs state that `--expire-in` is required for `pup token`, and the help layout is fixed ([#129](https://github.com/Hexagon/pup/issues/129))
 
 ## [1.0.5] - 2026-12-13
 
