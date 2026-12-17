@@ -13,7 +13,7 @@ All notable changes to this project will be documented in this section.
 
 ## [1.0.6] - 2026-12-XX
 
-- chore(deps): Update `@cross/kv` to 0.18.2, which no longer fails writes in progress with "Database not open" when the store is closed, and no longer drops writes that start while another one is in
+- chore(deps): Update `@cross/kv` to 0.18.3, which no longer fails writes in progress with "Database not open" when the store is closed, and no longer drops writes that start while another one is in
   progress
 - fix(cli): Update `@pup/api-client` to 2.0.1, so `pup monitor` and plugins no longer crash with an uncaught `ECONNREFUSED` when the instance stops, and reconnect once per lost connection
 - docs: Describe where Pup is published, and that the npm and deno.land/x packages are discontinued

@@ -40,7 +40,7 @@
     "@cross/env": "jsr:@cross/env@~1.0.3",
     "@cross/fs": "jsr:@cross/fs@~0.1.13",
     "@cross/jwt": "jsr:@cross/jwt@~0.6.0",
-    "@cross/kv": "jsr:@cross/kv@~0.18.2",
+    "@cross/kv": "jsr:@cross/kv@~0.18.3",
     "@cross/runtime": "jsr:@cross/runtime@~1.2.1",
     "@cross/service": "jsr:@cross/service@^1.0.7",
     "@cross/test": "jsr:@cross/test@~0.0.10",
