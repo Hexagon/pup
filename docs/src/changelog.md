@@ -17,6 +17,7 @@ All notable changes to this project will be documented in this section.
 - fix(cli): `pup enable-service` suggests `--system` when a user mode install fails for root ([#66](https://github.com/Hexagon/pup/issues/66))
 - fix(core): Log lines written close together are no longer lost from the log store, so `pup logs` shows everything that was printed ([#126](https://github.com/Hexagon/pup/issues/126))
 - fix(cli): `pup monitor` streams logs again instead of exiting right away, and exits cleanly when the instance terminates ([#127](https://github.com/Hexagon/pup/issues/127))
+- fix(core): `pup status` and the API show the real exit code of a failed process instead of `1` ([#128](https://github.com/Hexagon/pup/issues/128))
 
 ## [1.0.5] - 2026-12-13
 

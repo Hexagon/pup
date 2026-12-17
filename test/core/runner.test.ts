@@ -10,6 +10,7 @@ import { Runner } from "../../lib/core/runner.ts"
 import { delay } from "@std/async"
 import { assertEquals } from "@std/assert"
 import { test } from "@cross/test"
+import { ApiProcessState } from "@pup/api-definitions"
 
 test("Runner properly handles multi-word commands like 'deno task'", async () => {
   const TEST_PROCESS_ID = "test-deno-task"
@@ -91,4 +92,22 @@ test("Runner honours a kill requested before the command is spawned", async () =
   } finally {
     await pup.terminate(0)
   }
+})
+
+test("Runner reports the real exit code of a failing process", async () => {
+  const TEST_PROCESS_ID = "test-exit-code"
+  const config: Configuration = {
+    processes: [{ id: TEST_PROCESS_ID, cmd: 'deno eval "Deno.exit(3)"', restartLimit: 0 }],
+  }
+  const pup = new Pup(config)
+  await pup.init()
+  const testProcess = pup.processes.findLast((p) => p.getConfig().id === TEST_PROCESS_ID)!
+
+  assertEquals(pup.start(TEST_PROCESS_ID, "test"), true)
+  for (let i = 0; i < 50 && testProcess.getStatus().code === undefined; i++) await delay(100)
+
+  assertEquals(testProcess.getStatus().code, 3)
+  assertEquals(testProcess.getStatus().status, ApiProcessState.ERRORED)
+
+  await pup.terminate(0)
 })
