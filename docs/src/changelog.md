@@ -11,48 +11,82 @@ All notable changes to this project will be documented in this section.
 
 ## [Unreleased]
 
-- docs: Describe where Pup is published, and that the npm and deno.land/x packages are discontinued
+- docs: Describe where Pup is published, and that the npm and deno.land/x
+  packages are discontinued
 - fix(upgrade): Read the version list from main instead of dev
-- fix(cli): `pup upgrade` and `pup setup` no longer use each other's messages, a failed upgrade is now reported as `Could not upgrade pup` ([#100](https://github.com/Hexagon/pup/issues/100))
-- fix(cli): `pup enable-service` suggests `--system` when a user mode install fails for root ([#66](https://github.com/Hexagon/pup/issues/66))
-- fix(core): Processes stopped by pup show `FINISHED` instead of `ERRORED`, and "Database not open" is no longer logged on terminate ([#111](https://github.com/Hexagon/pup/issues/111), [#112](https://github.com/Hexagon/pup/issues/112))
-- fix(upgrade): `pup upgrade` no longer segfaults (exit 139) after a successful install, the npm cache is no longer reloaded ([#113](https://github.com/Hexagon/pup/issues/113))
-- fix(logs): `pup logs` no longer force-unlocks the log store of a running instance ([#114](https://github.com/Hexagon/pup/issues/114))
-- fix(upgrade): `pup setup` and `pup upgrade` use the running Deno binary, so they work when `deno` is not in PATH ([#101](https://github.com/Hexagon/pup/issues/101))
-- docs(cli): `pup help` and the REST API docs state that `--expire-in` is required for `pup token`, and the help layout is fixed ([#129](https://github.com/Hexagon/pup/issues/129))
+- fix(cli): `pup upgrade` and `pup setup` no longer use each other's messages, a
+  failed upgrade is now reported as `Could not upgrade pup`
+  ([#100](https://github.com/Hexagon/pup/issues/100))
+- fix(cli): `pup enable-service` suggests `--system` when a user mode install
+  fails for root ([#66](https://github.com/Hexagon/pup/issues/66))
+- fix(core): Processes stopped by pup show `FINISHED` instead of `ERRORED`, and
+  "Database not open" is no longer logged on terminate
+  ([#111](https://github.com/Hexagon/pup/issues/111),
+  [#112](https://github.com/Hexagon/pup/issues/112))
+- fix(upgrade): `pup upgrade` no longer segfaults (exit 139) after a successful
+  install, the npm cache is no longer reloaded
+  ([#113](https://github.com/Hexagon/pup/issues/113))
+- fix(logs): `pup logs` no longer force-unlocks the log store of a running
+  instance ([#114](https://github.com/Hexagon/pup/issues/114))
+- fix(upgrade): `pup setup` and `pup upgrade` use the running Deno binary, so
+  they work when `deno` is not in PATH
+  ([#101](https://github.com/Hexagon/pup/issues/101))
+- docs(cli): `pup help` and the REST API docs state that `--expire-in` is
+  required for `pup token`, and the help layout is fixed
+  ([#129](https://github.com/Hexagon/pup/issues/129))
 
 ## [1.0.5] - 2026-12-13
 
 Includes everything from 1.0.5-dev.0 below, plus:
 
-- fix(cli): `pup upgrade --version <version>` and `pup setup --version <version>` no longer fail with "Cannot parse version: true"
-- fix(upgrade): Remove `1.0.3-canary`, which was never published, from the version inventory, so `--channel prerelease` works again
-- docs: Minimum Deno version is 2.0.0, and the `stable` channel is no longer described as empty
-- fix(cli): Point the changelog link shown after install/upgrade to https://pup.56k.guru/changelog/
+- fix(cli): `pup upgrade --version <version>` and
+  `pup setup --version <version>` no longer fail with "Cannot parse version:
+  true"
+- fix(upgrade): Remove `1.0.3-canary`, which was never published, from the
+  version inventory, so `--channel prerelease` works again
+- docs: Minimum Deno version is 2.0.0, and the `stable` channel is no longer
+  described as empty
+- fix(cli): Point the changelog link shown after install/upgrade to
+  https://pup.56k.guru/changelog/
 
 ## [1.0.5-dev.0] - 2026-11-10
 
-- feat(core): Add exponential backoff for process restarts via `restartBackoffMs` configuration option to prevent rapid restart loops
-- fix(core): Expose `PUP_CLUSTER_PORT` to cluster instances whenever `startPort` is set, even without `commonPort` ([#71](https://github.com/Hexagon/pup/issues/71))
-- fix(core): Fix operator precedence in restart delay calculation, and initialization of status KV writes
-- fix(core): Fix multi-word commands such as `deno task ...` and commands with pipes/redirects
-- fix(core): Fix worker processes hanging in `stopping` state when stopped or restarted, and never being restarted after an uncaught error
-- fix(core): Fix processes occasionally being started twice on manual restart when `restartDelayMs` is shorter than one second (including the default for `watch`)
-- fix(core): Fix file watchers leaking when a watched process crashes and is restarted
-- fix(core): Fix stop requests being ignored if issued while a process is being prepared for start
-- fix(api): Return an error status for process actions that could not be carried out, so the CLI no longer reports `Success` for failed actions
-- fix(api): Fix `stop` always reporting success and `stop all` not awaiting the processes
+- feat(core): Add exponential backoff for process restarts via
+  `restartBackoffMs` configuration option to prevent rapid restart loops
+- fix(core): Expose `PUP_CLUSTER_PORT` to cluster instances whenever `startPort`
+  is set, even without `commonPort`
+  ([#71](https://github.com/Hexagon/pup/issues/71))
+- fix(core): Fix operator precedence in restart delay calculation, and
+  initialization of status KV writes
+- fix(core): Fix multi-word commands such as `deno task ...` and commands with
+  pipes/redirects
+- fix(core): Fix worker processes hanging in `stopping` state when stopped or
+  restarted, and never being restarted after an uncaught error
+- fix(core): Fix processes occasionally being started twice on manual restart
+  when `restartDelayMs` is shorter than one second (including the default for
+  `watch`)
+- fix(core): Fix file watchers leaking when a watched process crashes and is
+  restarted
+- fix(core): Fix stop requests being ignored if issued while a process is being
+  prepared for start
+- fix(api): Return an error status for process actions that could not be carried
+  out, so the CLI no longer reports `Success` for failed actions
+- fix(api): Fix `stop` always reporting success and `stop all` not awaiting the
+  processes
 - chore(core): Fix type checking with recent Deno 2 releases
 - chore(deps): Dependency updates, drop Deno 1 support in CI
-- docs: Add PM2 migration guide, update Lume/Lumocs, fix documentation typos, update JSON schema with `restartBackoffMs`
+- docs: Add PM2 migration guide, update Lume/Lumocs, fix documentation typos,
+  update JSON schema with `restartBackoffMs`
 
 ## [1.0.4] - 2024-11-19
 
-- fix(core): Fix service auto start after install on Windows by upgrading dependency @cross/service
+- fix(core): Fix service auto start after install on Windows by upgrading
+  dependency @cross/service
 
 ## [1.0.3] - 2024-11-06
 
-- fix(core): Fix service installation on Windows by upgrading dependency @cross/service
+- fix(core): Fix service installation on Windows by upgrading dependency
+  @cross/service
 - fix(cli): Add notes on how to recover from a failed install on Windows
 - chore(deps): Fixes for Deno 2
 
@@ -68,20 +102,31 @@ Includes everything from 1.0.5-dev.0 below, plus:
 
 🎉 Initial Stable Release! 🎉
 
-This release marks the initial stable release of Pup - a powerful universal process manager developed with JavaScript.
+This release marks the initial stable release of Pup - a powerful universal
+process manager developed with JavaScript.
 
 ## Key Features
 
-- **Cross-platform:** Manage processes for various languages and platforms, such as Deno, Node.js, Python, and Ruby on Windows, macOS, and Linux.
-- **Process management:** Define, control, and manage your processes with simple commands and configuration options.
-- **Autostart, watch or cron:** Set up processes to start automatically, on a schedule (using cron expressions), or when files change.
-- **Service management**: Install Pup instances as a system service, supporting sysvinit, systemd, upstart, macOS, and Windows.
-- **Clustering and load balancing:** Seamlessly scale your applications with built-in clustering and load balancing capabilities.
-- **Plugins:** Extend Pup's functionality with custom plugins, such as the [Web Interface plugin](/docs/src/examples/basic-webinterface/README.md) for an intuitive graphical user interface. Create
-  your own plugins to add additional features and integrations tailored to your needs.
-- **Process Telemetry and IPC:** Gain deeper insights into managed processes by gathering telemetry data, such as memory usage, from Deno client processes. Supports inter-process communication for
-  connected processes to interact with each other.
-- **Rest API:** Control and monitor Pup from third party solutions using the built-in Rest API.
+- **Cross-platform:** Manage processes for various languages and platforms, such
+  as Deno, Node.js, Python, and Ruby on Windows, macOS, and Linux.
+- **Process management:** Define, control, and manage your processes with simple
+  commands and configuration options.
+- **Autostart, watch or cron:** Set up processes to start automatically, on a
+  schedule (using cron expressions), or when files change.
+- **Service management**: Install Pup instances as a system service, supporting
+  sysvinit, systemd, upstart, macOS, and Windows.
+- **Clustering and load balancing:** Seamlessly scale your applications with
+  built-in clustering and load balancing capabilities.
+- **Plugins:** Extend Pup's functionality with custom plugins, such as the
+  [Web Interface plugin](/docs/src/examples/basic-webinterface/README.md) for an
+  intuitive graphical user interface. Create your own plugins to add additional
+  features and integrations tailored to your needs.
+- **Process Telemetry and IPC:** Gain deeper insights into managed processes by
+  gathering telemetry data, such as memory usage, from Deno client processes.
+  Supports inter-process communication for connected processes to interact with
+  each other.
+- **Rest API:** Control and monitor Pup from third party solutions using the
+  built-in Rest API.
 
 _For detailed documentation, visit [pup.56k.guru](https://pup.56k.guru)._
 
@@ -108,7 +153,8 @@ _For detailed documentation, visit [pup.56k.guru](https://pup.56k.guru)._
 
 ## [1.0.0-rc.40] - 2024-07-03
 
-- fix(core): Replace `Deno.Kv` with `@cross/kv` for cross-runtime compatibility, more compact logs and avoiding `--unstable`
+- fix(core): Replace `Deno.Kv` with `@cross/kv` for cross-runtime compatibility,
+  more compact logs and avoiding `--unstable`
 - fix(core): Internal changes to support Node and Bun
 - fix(core): Removes the `sysinfo.ts`-module in favor of `@cross/utils/sysinfo`
 
@@ -126,7 +172,8 @@ _For detailed documentation, visit [pup.56k.guru](https://pup.56k.guru)._
 ## [1.0.0-rc.38] - 2024-05-01
 
 - chore(core): Dependency update
-- fix(core): Drop dependency on --unstable-net by replacing websocketstream with regular websockets
+- fix(core): Drop dependency on --unstable-net by replacing websocketstream with
+  regular websockets
 - fix(core): Add `/ipc` endpoint to the Rest API
 - fix(deps): Remove unused dependency `@std/uuid`
 - fix(cli): Add flag `-g` for global install when installing/upgrading
@@ -165,15 +212,23 @@ _For detailed documentation, visit [pup.56k.guru](https://pup.56k.guru)._
 
 ## [1.0.0-rc.32] - 2024-04-23
 
-**Breaking:** Any plugins or packages importing telemetry from `@pup/pup/telemetry.ts` needs to be updated to import from `@pup/telemetry` instead.
+**Breaking:** Any plugins or packages importing telemetry from
+`@pup/pup/telemetry.ts` needs to be updated to import from `@pup/telemetry`
+instead.
 
 ## Changes
 
-- chore(core): Internal refactor, splitting several parts of pup into separate reusable libraries:
-  - `@pup/common` - <https://github.com/hexagon/pup-common>: Common utilities across Pup, Telemetry and Plug-ins.
-  - `@pup/api-definitions` - <https://github.com/hexagon/pup-api-definitions>: API definitions used by Pup and it's Rest API.
-  - `@pup/api-client` - <https://github.com/hexagon/pup-api-client>: The Pup Rest API, used by the cli interface, telemetry and plugins.
-  - `@pup/telemetry` - <https://github.com/hexagon/pup-api-definitions>: Runtime agnostic library for enabling Node, Deno and Bun process with Pup Telemetry and IPC capabilities.
+- chore(core): Internal refactor, splitting several parts of pup into separate
+  reusable libraries:
+  - `@pup/common` - <https://github.com/hexagon/pup-common>: Common utilities
+    across Pup, Telemetry and Plug-ins.
+  - `@pup/api-definitions` - <https://github.com/hexagon/pup-api-definitions>:
+    API definitions used by Pup and it's Rest API.
+  - `@pup/api-client` - <https://github.com/hexagon/pup-api-client>: The Pup
+    Rest API, used by the cli interface, telemetry and plugins.
+  - `@pup/telemetry` - <https://github.com/hexagon/pup-api-definitions>: Runtime
+    agnostic library for enabling Node, Deno and Bun process with Pup Telemetry
+    and IPC capabilities.
 
 ## [1.0.0-rc.31] - 2024-04-23
 
@@ -189,8 +244,10 @@ _For detailed documentation, visit [pup.56k.guru](https://pup.56k.guru)._
 ## [1.0.0-rc.29] - 2024-04-22
 
 - fix(docs): Update docs to include the latest features.
-- fix(core): Fix regression which caused an error when running without configuration.
-- fix(watcher): Fix an issue where the watcher prevented the main process to exit on termination.
+- fix(core): Fix regression which caused an error when running without
+  configuration.
+- fix(watcher): Fix an issue where the watcher prevented the main process to
+  exit on termination.
 - fix(cli): Fix pup init
 
 ## [1.0.0-rc.28] - 2024-04-22
@@ -199,7 +256,8 @@ _For detailed documentation, visit [pup.56k.guru](https://pup.56k.guru)._
 
 ## [1.0.0-rc.27] - 2024-04-21
 
-- fix(upgrader): Update upgrader. **If coming from a previous version, you'll have to run upgrade twice to make pup work**
+- fix(upgrader): Update upgrader. **If coming from a previous version, you'll
+  have to run upgrade twice to make pup work**
 
 ## [1.0.0-rc.26] - 2024-04-21
 
@@ -209,14 +267,17 @@ _For detailed documentation, visit [pup.56k.guru](https://pup.56k.guru)._
 - change(cli): Use rest api instead of file ipc for cli commands
 - change(telemetry): Use rest api for child -> host process communcation
 - change(core): Remove FileIPC entirely from the main process
-- fix(core): Update dependency @cross/env to fix a bug in windows caused by legacy environment variable keys such as `=C:`
+- fix(core): Update dependency @cross/env to fix a bug in windows caused by
+  legacy environment variable keys such as `=C:`
 - feat(cli): Add cli command `monitor` for streaming logs
-- change(plugins): Remove programmatic api and bundled plugins. Plugins will now be entirely separate from pup, and communicate through the Rest API.
+- change(plugins): Remove programmatic api and bundled plugins. Plugins will now
+  be entirely separate from pup, and communicate through the Rest API.
 - chore(core): Internal refactor getting closer to being runtime agnostic
 - feat(cli): Add cli command `token`to generate new API tokens
 - change(api): Expose configuration to the API
 - change(core): Expose port in the application status
-- fix(core): Fix `enable-service` in Windows by updating dependency `@cross/service`
+- fix(core): Fix `enable-service` in Windows by updating dependency
+  `@cross/service`
 
 ## [1.0.0-rc.25] - 2024-04-17
 
@@ -225,7 +286,8 @@ _For detailed documentation, visit [pup.56k.guru](https://pup.56k.guru)._
 ## [1.0.0-rc.24] - 2024-04-17
 
 - chore(cli): Refactor of the cli entrypoint code
-- fix(plugins): Fix web-interface plugin by switching bundlee mode from import to fetch mode
+- fix(plugins): Fix web-interface plugin by switching bundlee mode from import
+  to fetch mode
 
 ## [1.0.0-rc.23] - 2024-04-16
 
@@ -233,18 +295,23 @@ _For detailed documentation, visit [pup.56k.guru](https://pup.56k.guru)._
 - fix(cli): Compacted and colorised output of `status`
 - fix(cli): Bolded headers by default in all table headers
 - feat(core/configuration): Add configuration entry for instance name (`name`)
-- chore(docs): Update examples for jsr usage, general update of telemetry example, docs for `name`, convert docs to jsr.io
+- chore(docs): Update examples for jsr usage, general update of telemetry
+  example, docs for `name`, convert docs to jsr.io
 - fix(plugins): Convert web-interface plugin to jsr.io
 
 ## [1.0.0-rc.22] - 2024-04-15
 
-- fix(core): Pup now require `uid` and `gid` added to `--allow-sys` to be able to spawn subprocesses
+- fix(core): Pup now require `uid` and `gid` added to `--allow-sys` to be able
+  to spawn subprocesses
 
 ## [1.0.0-rc.21] - 2024-04-15
 
-- fix(runner): Always pass all environment variables from pup environment to sub process, extend them if `env:`-option is supplied
-- fix(runner): Use correct PATH separator (`;`) when spawning child processes in Windows
-- fix(docs): Revert to using deno.land/x as source for schema.json, until first stable release
+- fix(runner): Always pass all environment variables from pup environment to sub
+  process, extend them if `env:`-option is supplied
+- fix(runner): Use correct PATH separator (`;`) when spawning child processes in
+  Windows
+- fix(docs): Revert to using deno.land/x as source for schema.json, until first
+  stable release
 
 ## [1.0.0-rc.20] - 2024-04-14
 
@@ -263,40 +330,54 @@ _For detailed documentation, visit [pup.56k.guru](https://pup.56k.guru)._
 
 ## [1.0.0-rc.15] - 2024-04-11
 
-- **Minimum Deno Version:** Pup now require Deno version `1.42.0` or later. If you're using an older version, you'll need to upgrade Deno before upgrading Pup.
+- **Minimum Deno Version:** Pup now require Deno version `1.42.0` or later. If
+  you're using an older version, you'll need to upgrade Deno before upgrading
+  Pup.
 
 ### Breaking Changes
 
-- change(cli): Rename cli command `run` to `foreground` to not be confused with starting as a service
-- change(cli): Rename cli command `install` to `enable-service` to separate from actual pup installation
-- change(cli): Rename cli command `uninstall` to `disable-service` to separate from actual pup uninstallation
+- change(cli): Rename cli command `run` to `foreground` to not be confused with
+  starting as a service
+- change(cli): Rename cli command `install` to `enable-service` to separate from
+  actual pup installation
+- change(cli): Rename cli command `uninstall` to `disable-service` to separate
+  from actual pup uninstallation
 - change(config): Support JSON5.
 - change(core): Move .pup.jsonc-tmp, .pup.jsonc-data into .pup
-- change(packaging): Move default installation docs/references from `deno.land/x` to JSR.io
+- change(packaging): Move default installation docs/references from
+  `deno.land/x` to JSR.io
 
 ### Non-breaking
 
-- fix(core): run command did not keep an autostarted process running, fixed by refing the watchdog timer.
-- fix(cli): Controlled output of manual rests after installing/uninstalling as service.
-- fix(docs): Docs incorrectly stated that `**/_._` is default for watcher config. `**/*.*` is correct.
+- fix(core): run command did not keep an autostarted process running, fixed by
+  refing the watchdog timer.
+- fix(cli): Controlled output of manual rests after installing/uninstalling as
+  service.
+- fix(docs): Docs incorrectly stated that `**/_._` is default for watcher
+  config. `**/*.*` is correct.
 - fix(schema): Expect Record<string, string> for process.env in json schema.
-- change(core): Make most code cross runtime, preparing for Node and Bun support.
+- change(core): Make most code cross runtime, preparing for Node and Bun
+  support.
 
 ## Maintenance
 
 - chore(deps): Replace `deno.land/x/udd` with `@check/deps`
 - chore(deps): Use `@cross/deps` for cross-runtime filesystem operations
-- chore(deps): Replace `deno.land/x/hexagon/service` with `@cross/service` for cross-runtime service installation
+- chore(deps): Replace `deno.land/x/hexagon/service` with `@cross/service` for
+  cross-runtime service installation
 - chore(deps): Replace `deno.land/x/std/` with `@std/` from jsr
 - chore(deps): Replace `deno.land/x/dax` with `dax-sh` for a cross runtime shell
 - chore(deps): Replace `deno.land/x/zod` with `npm:zod`
-- chore(deps): Utilize `@cross/utils` instead of Deno built-ins for cross runtime ansi console output, argument parsing, process management and more.
+- chore(deps): Utilize `@cross/utils` instead of Deno built-ins for cross
+  runtime ansi console output, argument parsing, process management and more.
 - chore(deps): Use `@cross/env` to handle enviroment variables across runtimes.
-- chore(testing): Use `@cross/test` insted of Deno test runner, to utilize the native test runners of Node, Deno and Bun.
+- chore(testing): Use `@cross/test` insted of Deno test runner, to utilize the
+  native test runners of Node, Deno and Bun.
 
 ## [1.0.0-rc.14] - 2024-04-07
 
-- fix(loadbalancer): Fixes an issue with the loadbalancer introduced in `1.0.0-rc.13`
+- fix(loadbalancer): Fixes an issue with the loadbalancer introduced in
+  `1.0.0-rc.13`
 
 ### Fixes
 
@@ -304,19 +385,25 @@ _For detailed documentation, visit [pup.56k.guru](https://pup.56k.guru)._
 
 ### Important Changes
 
-- **Minimum Deno Version:** Pup now require Deno version `1.38.0` or later. If you're using an older version, you'll need to upgrade Deno before upgrading Pup.
+- **Minimum Deno Version:** Pup now require Deno version `1.38.0` or later. If
+  you're using an older version, you'll need to upgrade Deno before upgrading
+  Pup.
 
 ### Fixes
 
-- fix(core): The code has been updated to use `--unstable-kv` to maintain compatibility as `--unstable` is being phased out in Deno 2.0.
-- fix(cluster): The internal cluster server now uses `Deno.serve` instead of the deprecated `Deno.serveHttp` for alignment with current Deno practices.
+- fix(core): The code has been updated to use `--unstable-kv` to maintain
+  compatibility as `--unstable` is being phased out in Deno 2.0.
+- fix(cluster): The internal cluster server now uses `Deno.serve` instead of the
+  deprecated `Deno.serveHttp` for alignment with current Deno practices.
 - chore(ci): Remove `--unstable` in CI and
-- chore(deps): Full dependency update. Replace `lt` with `lessThan`, `gt` with `greaterThan`, and `deferred` with native Promises.
+- chore(deps): Full dependency update. Replace `lt` with `lessThan`, `gt` with
+  `greaterThan`, and `deferred` with native Promises.
 
 ## [1.0.0-rc.12] - 2023-11-22
 
 - fix(logger): Store (sliced) log lines larger than Deno's KV limit of 64KiB
-- fix(logger): Guarantee that log messages are stored in chronological order per process
+- fix(logger): Guarantee that log messages are stored in chronological order per
+  process
 
 ## [1.0.0-rc.11] - 2023-10-22
 
@@ -330,47 +417,60 @@ _For detailed documentation, visit [pup.56k.guru](https://pup.56k.guru)._
 
 ## [1.0.0-rc.9] - 2023-08-23
 
-- fix(telemetry): Fixes issue where telemetry kept child process running even after calling `.close()` on the telemetry instance.
+- fix(telemetry): Fixes issue where telemetry kept child process running even
+  after calling `.close()` on the telemetry instance.
 
 ## [1.0.0-rc.8] - 2023-08-23
 
-- feature(process): Now that [Dax 0.34.0](https://github.com/dsherret/dax/releases/tag/0.34.0) supports it, send `SIGTERM` instead of `SIGKILL` to terminate processes.
-- fix(plugin): Do not error if plugin does not have a cleanup function implementated.
+- feature(process): Now that
+  [Dax 0.34.0](https://github.com/dsherret/dax/releases/tag/0.34.0) supports it,
+  send `SIGTERM` instead of `SIGKILL` to terminate processes.
+- fix(plugin): Do not error if plugin does not have a cleanup function
+  implementated.
 - chore(deps): Full dependency update
 
 ## [1.0.0-rc.7] - 2023-08-06
 
-- fix(configuration): Allow any value under configuration path `plugins.options`, update json schema.
-- fix(process): Many CLI commands such as `start`, `stop` and `terminate` were returning "Action failed" even though they worked.
+- fix(configuration): Allow any value under configuration path
+  `plugins.options`, update json schema.
+- fix(process): Many CLI commands such as `start`, `stop` and `terminate` were
+  returning "Action failed" even though they worked.
 
 ## [1.0.0-rc.6] - 2023-07-30
 
 - fix(web-interface): Only display logs from selected process
 - feature(web-interface): Add button to show logs for core process
 - chore(deps): Update Deno std from `0.195.0` to `0.196.0`
-- chore(deps): Update [croner](https://github.com/hexagon/croner) from `6.0.6` to `6.0.7`
+- chore(deps): Update [croner](https://github.com/hexagon/croner) from `6.0.6`
+  to `6.0.7`
 
 ## [1.0.0-rc.5] - 2023-07-22
 
 - feat(process): Make process/cluster .stop async
 - fix(process): Make .start() return false if process/cluster is blocked
 - fix(cluster): Do not autostart cluster instances by default
-- fix(cluster): Make cluster status better reflect instance status, add status MIXED
+- fix(cluster): Make cluster status better reflect instance status, add status
+  MIXED
 - fix(cluster): Set cluster status to blocked if all instances are blocked
 - chore: Improve test coverage
-- chore(build): Add coverage html report, serve automatically using std/http/file_server on task `check-coverage`
+- chore(build): Add coverage html report, serve automatically using
+  std/http/file_server on task `check-coverage`
 - chore(deps): Update Deno std from `0.193.0` to `0.195.0`
 
 ## [1.0.0-rc.4] - 2023-07-18
 
-- fix(process): Unref forced termination timer by passing `persistant: false` to delay, to prevent it for keeping the main process alive for the full duration of the timeout
+- fix(process): Unref forced termination timer by passing `persistant: false` to
+  delay, to prevent it for keeping the main process alive for the full duration
+  of the timeout
 - feature(web-interface): Add history to web interface log view
 - chore(build): Add coverage task to `deno.json`
 
 ## [1.0.0-rc.3] - 2023-07-10
 
-- feature(configuration): Add options `terminateTimeout` (default 30) and `terminateGracePeriod` (default 0) to both process and global scopes
-- fix(service): Fix an issue where user mode ystemd services installed by pup did not start on boot by upgrading dependency `service`
+- feature(configuration): Add options `terminateTimeout` (default 30) and
+  `terminateGracePeriod` (default 0) to both process and global scopes
+- fix(service): Fix an issue where user mode ystemd services installed by pup
+  did not start on boot by upgrading dependency `service`
 
 ## [1.0.0-rc.2] - 2023-07-06
 
@@ -383,35 +483,54 @@ _For detailed documentation, visit [pup.56k.guru](https://pup.56k.guru)._
 
 ## [1.0.0-rc.0] - 2023-07-02
 
-Pup has now achieved enough stability to enter the Release Candidate phase. Here is a brief summary of the significant changes and enhancements implemented during the Beta phase:
+Pup has now achieved enough stability to enter the Release Candidate phase. Here
+is a brief summary of the significant changes and enhancements implemented
+during the Beta phase:
 
-- Major refactoring of the core modules was conducted to improve efficiency and stability.
+- Major refactoring of the core modules was conducted to improve efficiency and
+  stability.
 
-- Several bug fixes were made in different parts of the software, especially in the process module, the worker runner, and the web interface plugin.
+- Several bug fixes were made in different parts of the software, especially in
+  the process module, the worker runner, and the web interface plugin.
 
-- The upgrader module underwent a significant revamp, introducing upgrade channels, support for initial installs and better error handling. We've also implemented more granular permission checks to
-  align with the principle of least privilege. Pup now requests only the specific permissions necessary for each operation, enhancing overall security. Note that these security improvements only cover
-  Pup, permissions of child processes must be taken care of explicitly as usual.
+- The upgrader module underwent a significant revamp, introducing upgrade
+  channels, support for initial installs and better error handling. We've also
+  implemented more granular permission checks to align with the principle of
+  least privilege. Pup now requests only the specific permissions necessary for
+  each operation, enhancing overall security. Note that these security
+  improvements only cover Pup, permissions of child processes must be taken care
+  of explicitly as usual.
 
-- New features added to web interface plugin, such as telemetry status, process status, and details of the selected process in the side bar.
+- New features added to web interface plugin, such as telemetry status, process
+  status, and details of the selected process in the side bar.
 
-- The logger module was improved by moving internal logs from temporary to persistent storage. Allowing for the new command `pup logs` which allow filtering using `--start/end <iso-time>`,
-  `--severity <error|warn|...>` etc.
+- The logger module was improved by moving internal logs from temporary to
+  persistent storage. Allowing for the new command `pup logs` which allow
+  filtering using `--start/end <iso-time>`, `--severity <error|warn|...>` etc.
 
-- A new maintenance loop was added to purge internal logs and status after a set number of hours.
+- A new maintenance loop was added to purge internal logs and status after a set
+  number of hours.
 
-- Breaking changes were introduced with the move to Deno KV for storing internal states and logs. This transition required a fresh install of Pup and the use of the --unstable-kv flag in Deno. If
-  you're upgrading from an early version, run `pup upgrade --channel prerelease` twice to make sure you're all good.
+- Breaking changes were introduced with the move to Deno KV for storing internal
+  states and logs. This transition required a fresh install of Pup and the use
+  of the --unstable-kv flag in Deno. If you're upgrading from an early version,
+  run `pup upgrade --channel prerelease` twice to make sure you're all good.
 
-- The load balancer module was enhanced with features for backend health tracking, error handling, and redirection.
+- The load balancer module was enhanced with features for backend health
+  tracking, error handling, and redirection.
 
-- Significant enhancements were made to the CLI to improve functionality and user experience.
+- Significant enhancements were made to the CLI to improve functionality and
+  user experience.
 
-Moving forward, our focus will shift to bug hunting and overall stability improvements. We greatly appreciate any feedback from users during this final testing phase. Please be aware that while this
-release candidate is close to the final version, it might still contain some bugs.
+Moving forward, our focus will shift to bug hunting and overall stability
+improvements. We greatly appreciate any feedback from users during this final
+testing phase. Please be aware that while this release candidate is close to the
+final version, it might still contain some bugs.
 
-It's important to note that Pup can currently only operate with the --unstable-kv flag. However, this is automatically managed by the installer/upgrader. As soon as Deno stabilizes KV, the
---unstable-kv flag will be automatically removed during the upgrade process.
+It's important to note that Pup can currently only operate with the
+--unstable-kv flag. However, this is automatically managed by the
+installer/upgrader. As soon as Deno stabilizes KV, the --unstable-kv flag will
+be automatically removed during the upgrade process.
 
 ## [1.0.0-beta.37] - 2023-07-01
 
@@ -419,7 +538,8 @@ It's important to note that Pup can currently only operate with the --unstable-k
 - fix(process): Add missing call to `setState()` on status change to `STOPPING`.
 - chore(build): Full dependency update
 - fix(core): Fix worker runner
-- feature(upgrader): Use hardened permissions by default, allow override on setup/upgrade by `--all-permissions`
+- feature(upgrader): Use hardened permissions by default, allow override on
+  setup/upgrade by `--all-permissions`
 
 ## [1.0.0-beta.36] - 2023-06-28
 
@@ -433,9 +553,11 @@ It's important to note that Pup can currently only operate with the --unstable-k
 - fix(core): Write status history to internal store at most once per 20 seconds.
 - fix(core): Assign exit signal 1 when child process makes an unclean exit.
 - fix(core): Unref watchdog timer.
-- fix(process-runner): Handle sub process errors more gracefully, do not print "Pipe error".
+- fix(process-runner): Handle sub process errors more gracefully, do not print
+  "Pipe error".
 - refactor(core): Gather all core constants in configuration.ts
-- refactor(webinterface): UI cleanup, move process state/config to sidebar, adjust colors etc.
+- refactor(webinterface): UI cleanup, move process state/config to sidebar,
+  adjust colors etc.
 - fix(webinterface): Do not throw on websocket send errors.
 - docs(contributing): Add documentation on how to contribute in packaging Pup.
 
@@ -447,34 +569,51 @@ It's important to note that Pup can currently only operate with the --unstable-k
 
 **A note on breaking changes**
 
-This release contains breaking changes. Starting from this version, Deno KV is used for storing internal states and logs. Deno KV is an experimental feature that requires Deno to run with the
-`--unstable-kv` flag.
+This release contains breaking changes. Starting from this version, Deno KV is
+used for storing internal states and logs. Deno KV is an experimental feature
+that requires Deno to run with the `--unstable-kv` flag.
 
-You cannot update from a previous version using the built-in installer, as it would install Pup without the `--unstable-kv` flag. Instead, please follow the instructions for a fresh install in the
-manual, and the old version of Pup will be overwritten.
+You cannot update from a previous version using the built-in installer, as it
+would install Pup without the `--unstable-kv` flag. Instead, please follow the
+instructions for a fresh install in the manual, and the old version of Pup will
+be overwritten.
 
-From now on, the upgrader will check your installed Deno version and the need for using `--unstable-kv`, and it will act/suggest actions accordingly.
+From now on, the upgrader will check your installed Deno version and the need
+for using `--unstable-kv`, and it will act/suggest actions accordingly.
 
-Also not that the `stable` installation channel will be empty until the first stable release. From now on, you will have to pass `--channel prerelease` when using the `setup` or `upgrade` commands.
+Also not that the `stable` installation channel will be empty until the first
+stable release. From now on, you will have to pass `--channel prerelease` when
+using the `setup` or `upgrade` commands.
 
 ## Changes
 
-- **BREAKING** feature(upgrader): Support upgrade channels `stable`, `prerelease` and `canary`. Default to `stable`, select with `upgrade --channel <channel-name>`.
-- **BREAKING** feature(status,logger): Use Deno KV instead of plain file, for keeping status and internal logs.
+- **BREAKING** feature(upgrader): Support upgrade channels `stable`,
+  `prerelease` and `canary`. Default to `stable`, select with
+  `upgrade --channel <channel-name>`.
+- **BREAKING** feature(status,logger): Use Deno KV instead of plain file, for
+  keeping status and internal logs.
 - fix(webinterface): Allow serving from sub-uri.
 - fix(webinterface): Fix script error.
 - chore(build): Add build step for bundling web interface assets.
-- feature(webinterface): Add "toolbar" showing config/status details of selected process.
+- feature(webinterface): Add "toolbar" showing config/status details of selected
+  process.
 - chore(webinterface): Code refactor, convert js to esm etc.
-- chore(webinterface): Add separate README.md (plugins/web-interface/README.md) with docs for developers/contributors.
+- chore(webinterface): Add separate README.md (plugins/web-interface/README.md)
+  with docs for developers/contributors.
 - feature(logger): Move internal logs from temporary to persistent storage.
-- feature(core): Add maintenance loop, currently purging internal logs and status after a set number of hours. Running every 15 minutes.
-- feature(configuration): Add option to global logger `logger.internalLogHours` defaulting to 24.
-- fix(upgrader): Refactor upgrader with various fixes. `use std/semver` instead of flawed logic. Add confirmation. Add changelog reference.
-- feature(loadbalancer): Run load balancer-instances as separate workers instead of in main thread.
+- feature(core): Add maintenance loop, currently purging internal logs and
+  status after a set number of hours. Running every 15 minutes.
+- feature(configuration): Add option to global logger `logger.internalLogHours`
+  defaulting to 24.
+- fix(upgrader): Refactor upgrader with various fixes. `use std/semver` instead
+  of flawed logic. Add confirmation. Add changelog reference.
+- feature(loadbalancer): Run load balancer-instances as separate workers instead
+  of in main thread.
 - fix(core): Allow core to shut down gracefully.
-- feature(upgrader): Support fresh installs using the upgrader to select channels using `install [--channel <channel-name>] etc.`
-- fix(core): Wrap Pup constructor in an static async factory function `new Pup()` -> `await Pup.init(...)` to avoid unawaited calls.
+- feature(upgrader): Support fresh installs using the upgrader to select
+  channels using `install [--channel <channel-name>] etc.`
+- fix(core): Wrap Pup constructor in an static async factory function
+  `new Pup()` -> `await Pup.init(...)` to avoid unawaited calls.
 
 ## [1.0.0-beta.32] - 2023-06-06
 
@@ -497,17 +636,22 @@ Also not that the `stable` installation channel will be empty until the first st
 
 ## [1.0.0-beta.29] - 2023-06-04
 
-- docs: Add Known Issues section in docs. Add Known Issue on problem stopping a managed process using `deno task`.
-- docs: Remove stray outdated file `docs/resources/pup.schema.json`. Correct path is `docs/pup.schema.json`.
+- docs: Add Known Issues section in docs. Add Known Issue on problem stopping a
+  managed process using `deno task`.
+- docs: Remove stray outdated file `docs/resources/pup.schema.json`. Correct
+  path is `docs/pup.schema.json`.
 - docs: Add note on using "$schema" in `pup.json` for auto completion.
 - docs: Upgrade Deno version in example Dockerfile.
 - docs: Fix error in example Dockerfile.
 
 ## [1.0.0-beta.28] - 2023-06-03
 
-- Refactor(cli): Cleanup of status output. Add column for blocked. Use local dates.
-- Refactor(process): Remove process status BLOCKED, as it is a state independent of process status
-- Fix(dax-runner): Handle exit code 124 (aborted by command stop) as process status FINISHED.
+- Refactor(cli): Cleanup of status output. Add column for blocked. Use local
+  dates.
+- Refactor(process): Remove process status BLOCKED, as it is a state independent
+  of process status
+- Fix(dax-runner): Handle exit code 124 (aborted by command stop) as process
+  status FINISHED.
 
 ## [1.0.0-beta.27] - 2023-06-02
 
@@ -525,7 +669,8 @@ Also not that the `stable` installation channel will be empty until the first st
 
 ## [1.0.0-beta.25] - 2023-05-16
 
-- Fix: Find default config files in working directory when using `--cwd` without specifying `--config`
+- Fix: Find default config files in working directory when using `--cwd` without
+  specifying `--config`
 - Fix: Bugged cli <-> main process communication
 - Fix: Make --terminate even more graceful
 
@@ -539,17 +684,22 @@ Also not that the `stable` installation channel will be empty until the first st
 
 ## [1.0.0-beta.23] - 2023-05-12
 
-- Change: **BREAKING:** Process configuration entry `cmd:` now expects string (`deno run -A script.ts`) instead of array of strings (`["deno","run",...]`)
-- Change: Use [dax](https://github.com/dsherret/dax) instead of `Deno.Command` to launch process, enabling shell functions and chaining of processes.
-- Reduce `pup service install/uninstall/generate` to `pup install/uninstall [--dry-run]`
+- Change: **BREAKING:** Process configuration entry `cmd:` now expects string
+  (`deno run -A script.ts`) instead of array of strings (`["deno","run",...]`)
+- Change: Use [dax](https://github.com/dsherret/dax) instead of `Deno.Command`
+  to launch process, enabling shell functions and chaining of processes.
+- Reduce `pup service install/uninstall/generate` to
+  `pup install/uninstall [--dry-run]`
 
 ## [1.0.0-beta.22] - 2023-05-10
 
 - Make `--` optional for `--help`, `--version` and `--upgrade`
 - Bugfix: Always use config file
-- Feature: Allow to configure process cluster/load balancer using cli run init and append
+- Feature: Allow to configure process cluster/load balancer using cli run init
+  and append
 - Feature: Allow to configure process logger using cli
-- Feature: Add command line argument logs, which show the logs of the current instance
+- Feature: Add command line argument logs, which show the logs of the current
+  instance
 - Refactor: Reorganize output of `pup help`
 - Docs: Various documentation fixes
 - Fix: Better error handling in Splunk HEC plugin
@@ -563,9 +713,11 @@ Also not that the `stable` installation channel will be empty until the first st
 ## [1.0.0-beta.20] - 2023-05-05
 
 - Regression fix for running without `--config`
-- Add feature to run process as service workers (thread) instead of a full process
+- Add feature to run process as service workers (thread) instead of a full
+  process
 - Add service worker example
-- Add `--worker` command line option, make `--cmd` optional, but require one of them.
+- Add `--worker` command line option, make `--cmd` optional, but require one of
+  them.
 - Add `worker:` option, make `cmd:` optional, but require one of them
 - Ref processes, makes sure that child processes exit when pup exit
 - Add -n pup to upgrader
@@ -574,7 +726,8 @@ Also not that the `stable` installation channel will be empty until the first st
 
 ## [1.0.0-beta.19] - 2023-04-28
 
-- Support passing one or more global environment variables to the service installer through `--env`
+- Support passing one or more global environment variables to the service
+  installer through `--env`
 - Update documentation
 
 ## [1.0.0-beta.18] - 2023-04-25
@@ -600,7 +753,8 @@ Also not that the `stable` installation channel will be empty until the first st
 
 ## [1.0.0-beta.13] - 2023-04-08
 
-- Add configuration option `terminate: "<cron pattern>"`, wich can be used to force-restart a process on a cron schedule.
+- Add configuration option `terminate: "<cron pattern>"`, wich can be used to
+  force-restart a process on a cron schedule.
 
 ## [1.0.0-beta.12] - 2023-04-08
 
@@ -633,11 +787,13 @@ Also not that the `stable` installation channel will be empty until the first st
 
 ## [1.0.0-beta.2] - 2023-04-04
 
-- CLI refactor. Add 'run', make no argument print help instead of start. Remove -- from start/stop/... and status.
+- CLI refactor. Add 'run', make no argument print help instead of start. Remove
+  -- from start/stop/... and status.
 
 ## [1.0.0-beta.1] - 2023-03-30
 
-- Fix --no-config mode. Environment variables were set to undefined which crashed the process runner.
+- Fix --no-config mode. Environment variables were set to undefined which
+  crashed the process runner.
 - Add JavaScript extension to file links by @naltun in #12
 - Fix typos in docs by @Leokuma in #13
 
@@ -647,7 +803,8 @@ Also not that the `stable` installation channel will be empty until the first st
 
 ## [1.0.0-alpha-35] - 2023-03-28
 
-- Bugfix: Make web-interface plugin work when used to run a real application (still WIP though)
+- Bugfix: Make web-interface plugin work when used to run a real application
+  (still WIP though)
 
 ## [1.0.0-alpha-34] - 2023-03-25
 
@@ -662,7 +819,8 @@ Also not that the `stable` installation channel will be empty until the first st
 
 - Feature: IPC functionality in the Telemetry client.
 - Add: Print process type (main/cluster/process) on cli `--status`.
-- Change: IPC file for main process changed from `.*-tmp/.ipc` to `.*-tmp/.main.ipc`.
+- Change: IPC file for main process changed from `.*-tmp/.ipc` to
+  `.*-tmp/.main.ipc`.
 - Feature: Add `LEAST_CONNECTIONS` strategy to load balancer.
 - Tests: Added tests for telemetry functionality.
 - Feature: Add command line flag `--upgrade <optional version>`
@@ -676,12 +834,15 @@ Also not that the `stable` installation channel will be empty until the first st
 - Plugins: Add experimental Splunk Http Event Collector (HEC) plugin.
 - Plugins: Improve web interface plugin.
 - Chore: Refactor CLI-related code.
-- Fix: Improve ip-hash algorithm for more even distribution of clients over the back-ends.
-- Feature: Add process configuration option path. The specified value will be appended to the PATH env variable for the configured process.
+- Fix: Improve ip-hash algorithm for more even distribution of clients over the
+  back-ends.
+- Feature: Add process configuration option path. The specified value will be
+  appended to the PATH env variable for the configured process.
 
 ## [1.0.0-alpha-29] - 2023-03-22
 
-- Change: Replace Deno.cmd with Deno.Command, removing the need for --unstable since Deno 1.31.0 (discussion #11)
+- Change: Replace Deno.cmd with Deno.Command, removing the need for --unstable
+  since Deno 1.31.0 (discussion #11)
 - Feature: Add process telemetry for Deno client processes
 - Fix: Prevent two instances running the same configuration
 - Fix: Strip ansi color codes from logfiles
