@@ -165,7 +165,8 @@ class Runner extends BaseRunner {
    * @returns The command to be executed.
    */
   private prepareCommand(env?: Record<string, string | undefined>) {
-    let child = $.raw`${this.processConfig.cmd!}`.stdout("piped").stderr("piped")
+    // noThrow: report the real exit code instead of throwing "Exited with code: N"
+    let child = $.raw`${this.processConfig.cmd!}`.stdout("piped").stderr("piped").noThrow()
 
     if (this.processConfig.cwd) child = child.cwd(this.processConfig.cwd)
     if (env) child = child.env(env)
@@ -182,6 +183,10 @@ class Runner extends BaseRunner {
     let result
     try {
       result = await this.process
+      // A stop/kill was requested by pup: whatever exit code the signal produced (124, 143, 137 ...), treat it as a manual stop
+      if (this.killSignal && result?.code !== 0) {
+        result = { code: 124, signal: null, success: false }
+      }
     } catch (e) {
       // A stop/kill was requested by pup: whatever exit code the signal produced (124, 143, 137 ...), treat it as a manual stop
       if (this.killSignal || (e instanceof Error && e.message.includes("124"))) {
