@@ -616,7 +616,12 @@ async function main() {
         })
       }
 
-      // Let program end gracefully, no exit here
+      // Let program end gracefully. If something outside pup keeps the event loop alive after termination
+      // (Deno keeps a process alive ~15 s after a websocket client disconnected abruptly), exit after 1 s.
+      pup.events.on("terminated", () => {
+        const forceExitTimer = setTimeout(() => exit(0), 1000)
+        if (CurrentRuntime === Runtime.Deno) Deno.unrefTimer(forceExitTimer)
+      })
     } catch (e) {
       console.error("Could not start pup, invalid configuration:", e instanceof Error ? e.name : "Unknown")
       return exit(1)

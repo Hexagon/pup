@@ -541,6 +541,8 @@ class Pup {
     // Cleanup
     await this.cleanup()
 
+    this.events.emit("terminated")
+
     // Pup should exit gracefully now
   }
 
