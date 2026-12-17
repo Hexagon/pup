@@ -422,11 +422,17 @@ async function main() {
     // Start streaming logs
     client?.on("log", logHandler as EventHandler<unknown>)
 
-    // Wait a year or so
-    await new Promise((resolve) => setTimeout(resolve, 365 * 24 * 60 * 60 * 1000))
+    // Stop streaming when the instance shuts down, instead of failing on reconnect
+    client?.on("terminating", () => {
+      console.log("Pup instance is terminating, monitor stopped.")
+      exit(0)
+    })
 
-    // Exit
-    exit(0)
+    // Keep streaming until aborted. A single setTimeout of a year overflows the
+    // 32-bit timer limit and fires after 1 ms, so wait in one-day steps instead.
+    while (true) {
+      await new Promise((resolve) => setTimeout(resolve, 24 * 60 * 60 * 1000))
+    }
   }
 
   /**

@@ -16,6 +16,7 @@ All notable changes to this project will be documented in this section.
 - fix(cli): `pup upgrade` and `pup setup` no longer use each other's messages, a failed upgrade is now reported as `Could not upgrade pup` ([#100](https://github.com/Hexagon/pup/issues/100))
 - fix(cli): `pup enable-service` suggests `--system` when a user mode install fails for root ([#66](https://github.com/Hexagon/pup/issues/66))
 - fix(core): Log lines written close together are no longer lost from the log store, so `pup logs` shows everything that was printed ([#126](https://github.com/Hexagon/pup/issues/126))
+- fix(cli): `pup monitor` streams logs again instead of exiting right away, and exits cleanly when the instance terminates ([#127](https://github.com/Hexagon/pup/issues/127))
 - fix(core): Processes stopped by pup show `FINISHED` instead of `ERRORED`, and "Database not open" is no longer logged on terminate ([#111](https://github.com/Hexagon/pup/issues/111),
   [#112](https://github.com/Hexagon/pup/issues/112))
 - fix(upgrade): `pup upgrade` no longer segfaults (exit 139) after a successful install, the npm cache is no longer reloaded ([#113](https://github.com/Hexagon/pup/issues/113))
