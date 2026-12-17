@@ -83,6 +83,7 @@ export class RestApi {
   private app: Application
   private router: Router
   private appAbortController: AbortController
+  private sockets: Set<WebSocket> = new Set()
 
   private secret: string
 
@@ -112,10 +113,9 @@ export class RestApi {
         return ctx.throw(501)
       }
       try {
+        // Note: ctx.isUpgradable is false after ctx.upgrade(), so it must not be checked again here
         const ws = ctx.upgrade()
-        if (!ctx.isUpgradable) {
-          return ctx.throw(501)
-        }
+        this.sockets.add(ws)
 
         // Expose events to the API Consumer
         const proxyFns: Record<string, string | EventHandler<unknown>>[] = []
@@ -134,6 +134,7 @@ export class RestApi {
           this.pupApi.events.on(evtName, proxyFnFactory(evtName))
         }
         ws.onclose = () => {
+          this.sockets.delete(ws)
           for (const evt of proxyFns) {
             this.pupApi.events.off(evt.evtName as string, evt.proxyFn as EventHandler<unknown>)
           }
@@ -408,6 +409,13 @@ export class RestApi {
   }
 
   public terminate() {
+    // Close open websocket connections, otherwise they keep the server (and pup) alive after abort
+    for (const ws of this.sockets) {
+      try {
+        ws.close()
+      } catch (_e) { /* Ignore errors */ }
+    }
+    this.sockets.clear()
     this.appAbortController.abort()
   }
 }
