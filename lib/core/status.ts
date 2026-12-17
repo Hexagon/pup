@@ -90,7 +90,7 @@ class Status {
       return 0
     }
     try {
-      const kv = new KV({ autoSync: false })
+      const kv = new KV({ autoSync: false, enableIndexCache: false })
       await kv.open(this.storeName)
       const now = Date.now()
       const startTime = now - keepHours * 60 * 60 * 1000
