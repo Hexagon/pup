@@ -21,7 +21,7 @@
 
 const Application = {
   name: "pup",
-  version: "1.0.6",
+  version: "1.0.7-dev.0",
   url: "jsr:@pup/pup@$VERSION",
   description: "Powerful universal process manager, designed to keep your scripts, applications and services alive.",
   canary_url: "https://raw.githubusercontent.com/Hexagon/pup/refs/heads/dev/pup.ts",
