@@ -1,6 +1,6 @@
 {
   "name": "@pup/pup",
-  "version": "1.0.5",
+  "version": "1.0.6",
 
   "exports": {
     ".": "./pup.ts",
@@ -40,14 +40,14 @@
     "@cross/env": "jsr:@cross/env@~1.0.3",
     "@cross/fs": "jsr:@cross/fs@~0.1.13",
     "@cross/jwt": "jsr:@cross/jwt@~0.6.0",
-    "@cross/kv": "jsr:@cross/kv@~0.17.4",
+    "@cross/kv": "jsr:@cross/kv@~0.18.3",
     "@cross/runtime": "jsr:@cross/runtime@~1.2.1",
     "@cross/service": "jsr:@cross/service@^1.0.7",
     "@cross/test": "jsr:@cross/test@~0.0.10",
     "@cross/utils": "jsr:@cross/utils@^0.16.0",
     "@hexagon/croner": "jsr:@hexagon/croner@~9.1.0",
     "@oak/oak": "jsr:@oak/oak@^17.1.6",
-    "@pup/api-client": "jsr:@pup/api-client@~2.0.0",
+    "@pup/api-client": "jsr:@pup/api-client@~2.0.1",
     "@pup/api-definitions": "jsr:@pup/api-definitions@~2.0.0",
     "@pup/common": "jsr:@pup/common@~1.0.3",
     "@pup/plugin": "jsr:@pup/plugin@~1.0.1",

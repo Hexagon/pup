@@ -39,7 +39,8 @@ class Logger {
   constructor(globalConfiguration: GlobalLoggerConfiguration, storeName?: string) {
     this.config = globalConfiguration
     this.storeName = storeName
-    this.kv = new KV({ autoSync: false })
+    // The index cache (@cross/kv 0.18+) is left off, the log store is opened the same way as before
+    this.kv = new KV({ autoSync: false, enableIndexCache: false })
   }
 
   /**
