@@ -167,6 +167,14 @@
                       "least-connections"
                     ],
                     "default": "round-robin"
+                  },
+                  "balancerType": {
+                    "type": "string",
+                    "enum": [
+                      "tcp",
+                      "http"
+                    ],
+                    "default": "tcp"
                   }
                 },
                 "additionalProperties": false

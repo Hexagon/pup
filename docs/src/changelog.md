@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this section.
 
 ## [Unreleased]
 
+- feat(cluster): opt-in HTTP load balancer (`cluster.balancerType: "http"`) that adds `X-Forwarded-For` and `X-Real-IP`, so cluster instances can see the client address (#67, based on #74)
+
 ## [1.0.7-dev.0] - 2026-12-18
 
 - fix(upgrade): `pup upgrade` on Windows no longer ends with `'"--config"' is not recognized` and exit code 1 after a successful install. cmd.exe keeps reading `pup.cmd` after pup exits, and

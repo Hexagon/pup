@@ -43,6 +43,9 @@ In this example, Pup will start 4 instances of the process with the ID `my-scala
   - `startPort`: The starting port number for the individual process instances.
   - `commonPort`: Sets the port for the load balancer. **Omitting this entry disables the built in load balancer**
   - `strategy` (optional): Strategy for the load balancer, default is 'round-robin', an alternative is 'ip-hash'
+  - `balancerType` (optional): `tcp` (default) or `http`. `tcp` proxies raw TCP connections, so backends see every client as `127.0.0.1`. `http` proxies HTTP requests and adds the `X-Forwarded-For`
+    and `X-Real-IP` headers with the client address. It does not support WebSocket upgrades or other non-HTTP traffic. See the
+    [http-cluster example](https://github.com/Hexagon/pup/tree/main/docs/src/examples/http-cluster).
 
 Each process will have two additional environment variables set
 
