@@ -85,6 +85,49 @@ export function denoInstallCommand(args: string[]): Deno.Command {
   return new Deno.Command(Deno.execPath(), { args })
 }
 
+/**
+ * Path of the cmd shim that `deno install -g -n pup` writes on Windows, resolved like Deno does
+ * (DENO_INSTALL_ROOT, else %USERPROFILE%\\.deno, with "bin" appended unless already there).
+ */
+export function windowsShimPath(env: (key: string) => string | undefined = (key) => Deno.env.get(key)): string | undefined {
+  const root = env("DENO_INSTALL_ROOT") || (env("USERPROFILE") ? join(env("USERPROFILE")!, ".deno") : undefined)
+  if (!root) return undefined
+  const binDir = /[\\/]bin[\\/]?$/.test(root) ? root : join(root, "bin")
+  return join(binDir, "pup.cmd")
+}
+
+/**
+ * Makes a freshly written pup.cmd safe for the cmd.exe that is still running the old one.
+ *
+ * cmd.exe reads a batch file from disk one line at a time. When `pup upgrade` exits, cmd.exe resumes
+ * reading pup.cmd at the byte offset after the line that started pup. `deno install -f` has rewritten
+ * the file in place by then, so if the new file is longer, cmd.exe runs the rest of a line as a command
+ * ('"--config"' is not recognized as an internal or external command, exit code 1).
+ *
+ * Returns the new shim with a jump in front of it, so that the offset where the old cmd.exe resumes holds
+ * `@goto :eof`, which ends the script and keeps the exit code. Returns the new shim unchanged when it is
+ * already safe, and undefined when it can not be made safe.
+ */
+export function protectCmdShim(oldShim: string, newShim: string): string | undefined {
+  const encoder = new TextEncoder()
+  // cmd.exe resumes after the line that launched pup, the one forwarding the arguments (%*)
+  const argsAt = oldShim.lastIndexOf("%*")
+  if (argsAt < 0) return undefined
+  const launchLineEnd = oldShim.indexOf("\n", argsAt)
+  const resumeAt = encoder.encode(launchLineEnd < 0 ? oldShim : oldShim.slice(0, launchLineEnd + 1)).length
+
+  if (encoder.encode(newShim).length <= resumeAt) return newShim
+
+  const shim = newShim.replace(/\r?\n/g, "\r\n") // CRLF, cmd.exe can miss labels in LF-only files
+
+  const jump = "@goto pup_run\r\n"
+  const stop = "@goto :eof\r\n"
+  const label = ":pup_run\r\n"
+  const padding = resumeAt - jump.length - "@rem \r\n".length
+  if (padding < 0 || padding > 4096) return undefined
+  return jump + "@rem " + "-".repeat(padding) + "\r\n" + stop + label + shim
+}
+
 export async function upgrade(
   version: string | undefined,
   channelName: string | undefined,
@@ -237,6 +280,15 @@ export async function upgrade(
 
   console.info(`\nRunning: ${Deno.execPath()} ${installCmd.join(" ")}`)
 
+  // On Windows, remember the shim that cmd.exe is running, see protectCmdShim
+  const shimPath = Deno.build.os === "windows" ? windowsShimPath() : undefined
+  let oldShim: string | undefined
+  try {
+    if (shimPath) oldShim = await Deno.readTextFile(shimPath)
+  } catch (_e) {
+    oldShim = undefined
+  }
+
   const childProcess = denoInstallCommand(installCmd)
 
   const process = childProcess.spawn()
@@ -244,6 +296,15 @@ export async function upgrade(
 
   const status = await process.status
   if (status.success) {
+    if (shimPath && oldShim !== undefined) {
+      try {
+        const newShim = await Deno.readTextFile(shimPath)
+        const protectedShim = protectCmdShim(oldShim, newShim)
+        if (protectedShim !== undefined && protectedShim !== newShim) await Deno.writeTextFile(shimPath, protectedShim)
+      } catch (_e) {
+        // Best effort, the upgrade itself succeeded
+      }
+    }
     console.log(`\nSuccess! Now using ${channelName !== "canary" ? (requestedVersion as Version).version : "canary"}.\n`)
     if (!freshInstall) {
       console.log(

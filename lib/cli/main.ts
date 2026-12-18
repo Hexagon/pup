@@ -505,7 +505,7 @@ async function main() {
         exit(1)
       }
     } catch (_e) {
-      console.error("Action failed: Could not contact the Pup instance.", _e)
+      console.error("Action failed: Could not contact the Pup instance.")
       exit(1)
     }
   }

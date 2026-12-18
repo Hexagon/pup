@@ -11,6 +11,12 @@ All notable changes to this project will be documented in this section.
 
 ## [Unreleased]
 
+## [1.0.7-dev.0] - 2026-12-18
+
+- fix(upgrade): `pup upgrade` on Windows no longer ends with `'"--config"' is not recognized` and exit code 1 after a successful install. cmd.exe keeps reading `pup.cmd` after pup exits, and
+  `deno install` has rewritten it by then, so pup now makes the new `pup.cmd` end where the old one did. Takes effect for upgrades started from this version on.
+- fix(cli): `pup status` against an instance that is not running prints a one-line error instead of a stack trace
+
 ## [1.0.6] - 2026-12-18
 
 - chore(deps): Update `@cross/kv` to 0.18.3, which no longer fails writes in progress with "Database not open" when the store is closed, and no longer drops writes that start while another one is in
