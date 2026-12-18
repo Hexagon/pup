@@ -11,7 +11,7 @@ All notable changes to this project will be documented in this section.
 
 ## [Unreleased]
 
-## [1.0.6] - 2026-12-XX
+## [1.0.6] - 2026-12-18
 
 - chore(deps): Update `@cross/kv` to 0.18.3, which no longer fails writes in progress with "Database not open" when the store is closed, and no longer drops writes that start while another one is in
   progress
