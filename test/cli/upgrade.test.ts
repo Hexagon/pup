@@ -4,8 +4,8 @@
  * @file test/cli/upgrade.test.ts
  */
 
-import { getVersions } from "../../lib/cli/upgrade.ts"
-import { assertEquals, assertRejects } from "@std/assert"
+import { denoInstallCommand, getVersions } from "../../lib/cli/upgrade.ts"
+import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert"
 import { test } from "@cross/test"
 
 const INVENTORY = {
@@ -25,6 +25,21 @@ async function withServer(handler: (req: Request) => Response, fn: (base: string
   }
 }
 
+test("Version inventory reads main by default", async () => {
+  const originalFetch = globalThis.fetch
+  const requests: string[] = []
+  try {
+    globalThis.fetch = (input) => {
+      requests.push(new Request(input).url)
+      return Promise.resolve(Response.json(INVENTORY))
+    }
+    assertEquals(await getVersions(), INVENTORY)
+    assertEquals(requests, ["https://raw.githubusercontent.com/Hexagon/pup/refs/heads/main/versions.json"])
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
 test("Version inventory falls back to the next source when one fails", async () => {
   await withServer((req) => {
     const path = new URL(req.url).pathname
@@ -42,3 +57,32 @@ test("Version inventory reports all sources when every one fails", async () => {
     await assertRejects(() => getVersions(false, [`${base}/a`, `${base}/b`]), Error, `${base}/b: HTTP 500`)
   })
 })
+
+test("denoInstallCommand spawns the running Deno binary when deno is not on PATH", async () => {
+  const originalPath = Deno.env.get("PATH")
+  const emptyDir = await Deno.makeTempDir()
+  try {
+    Deno.env.set("PATH", emptyDir)
+    const output = await denoInstallCommand(["--version"]).output()
+    assertEquals(output.success, true)
+    assertStringIncludes(new TextDecoder().decode(output.stdout), "deno")
+  } finally {
+    if (originalPath === undefined) {
+      Deno.env.delete("PATH")
+    } else {
+      Deno.env.set("PATH", originalPath)
+    }
+    await Deno.remove(emptyDir, { recursive: true })
+  }
+})
+
+for (const [command, expected] of [["upgrade", "Could not upgrade pup"], ["update", "Could not upgrade pup"], ["setup", "Could not install pup"]]) {
+  test(`A failed 'pup ${command}' is reported as '${expected}'`, async () => {
+    const { code, stderr } = await new Deno.Command(Deno.execPath(), {
+      // --local reads versions.json from the working directory, so no network is needed
+      args: ["run", "-A", "pup.ts", command, "--local", "--version", "0.0.0"],
+    }).output()
+    assertEquals(code, 1)
+    assertStringIncludes(new TextDecoder().decode(stderr), expected)
+  })
+}

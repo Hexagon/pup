@@ -15,11 +15,11 @@ import { mktempdir, readFile } from "@cross/fs"
 import { join } from "@std/path/join"
 
 // Version inventory sources, tried in order
-// - The dev branch on GitHub is updated as part of every release (stable and pre-release)
+// - Read the release inventory from main so changes on dev do not affect upgrades
 // - deno.land/x is kept as a fallback, it only updates if tags are mirrored there
 //   (jsr.io can not be used until https://github.com/jsr-io/jsr/issues/382 is resolved)
 const VERSION_INVENTORY_URLS = [
-  "https://raw.githubusercontent.com/Hexagon/pup/refs/heads/dev/versions.json",
+  "https://raw.githubusercontent.com/Hexagon/pup/refs/heads/main/versions.json",
   "https://deno.land/x/pup/versions.json",
 ]
 const LOCAL_VERSION_INVENTORY_FILE = "./versions.json"
@@ -78,6 +78,11 @@ function denoVersionCheck(requiredVersion: string | null): boolean {
   } else {
     return false
   }
+}
+
+/** Command that runs the current Deno binary, so upgrades work when deno is not on PATH. */
+export function denoInstallCommand(args: string[]): Deno.Command {
+  return new Deno.Command(Deno.execPath(), { args })
 }
 
 export async function upgrade(
@@ -207,7 +212,14 @@ export async function upgrade(
   const installCmd = []
 
   installCmd.push("install")
-  installCmd.push("-qfrg") // Quite, Reload, Force reinstall, Global
+  installCmd.push("-qfg") // Quiet, Force reinstall, Global
+  // Only reload what is needed. A global `-r` also reloads the npm cache, which rewrites native addons
+  // (cbor-extract, loaded by cbor-x via @cross/kv) in place while this process, or a running pup service,
+  // has them loaded, causing a segfault (#113). Versioned jsr urls are immutable and need no reload.
+  // Note: Deno matches --reload prefixes only without a trailing slash.
+  if (canaryInstall) {
+    installCmd.push(`--reload=${versions.canary_url.substring(0, versions.canary_url.lastIndexOf("/"))}`)
+  }
   if (allPermissions || !requestedVersion?.default_permissions) {
     installCmd.push("-A") // All permissions
   } else {
@@ -223,14 +235,9 @@ export async function upgrade(
   installCmd.push("-n", "pup") // Installed command name = pup
   installCmd.push(canaryInstall ? versions.canary_url : (requestedVersion as Version).url)
 
-  console.info(`\nRunning: deno ${installCmd.join(" ")}`)
+  console.info(`\nRunning: ${Deno.execPath()} ${installCmd.join(" ")}`)
 
-  const childProcess = new Deno.Command(
-    "deno",
-    {
-      args: installCmd,
-    },
-  )
+  const childProcess = denoInstallCommand(installCmd)
 
   const process = childProcess.spawn()
   process.ref()
@@ -245,7 +252,7 @@ export async function upgrade(
     }
     exit(0)
   } else {
-    console.log(`\n${upgradeOrDowngradingAction} automatically failed! Try running the installation command manually: \n\ndeno ${installCmd.join(" ")}\n`)
+    console.log(`\n${upgradeOrDowngradingAction} automatically failed! Try running the installation command manually: \n\n${Deno.execPath()} ${installCmd.join(" ")}\n`)
     exit(1)
   }
 }

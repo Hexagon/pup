@@ -120,7 +120,7 @@ class Pup {
     for (const cleanupFilePath of this.cleanupQueue) {
       try {
         await rm(cleanupFilePath, { recursive: true })
-        this.logger.info("cleanup", `${cleanupFilePath} removed.`)
+        await this.logger.info("cleanup", `${cleanupFilePath} removed.`)
       } catch (_e) {
         // Ignore errors
       }
@@ -135,7 +135,8 @@ class Pup {
 
   public init = async (): Promise<void> => {
     // Intialize logging
-    await this.logger.init()
+    // Main process: clear any stale ledger lock left by a previous crash
+    await this.logger.init(true)
 
     // Initialize api
     await this.api()
@@ -539,6 +540,8 @@ class Pup {
 
     // Cleanup
     await this.cleanup()
+
+    this.events.emit("terminated")
 
     // Pup should exit gracefully now
   }

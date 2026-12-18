@@ -1,6 +1,6 @@
 # Pup - Universal Process Manager
 
-![PUP](https://cdn.jsdelivr.net/gh/hexagon/pup@master/docs/src/resources/pup_dark.png)
+![PUP](https://cdn.jsdelivr.net/gh/hexagon/pup@main/docs/src/resources/pup_dark.png)
 
 Pup is a powerful universal process manager developed with JavaScript, designed to keep your scripts, applications and services alive.
 
@@ -90,6 +90,11 @@ Full examples available at [/docs/src/examples](/docs/src/examples)
 > **Note** Built-in plugins, such as splunk-hec and webinterface do not work with canary versions right now.
 
 Each channel serves different purposes, so choose the one that best fits your needs and requirements.
+
+## Where Pup is published
+
+Pup is published on [JSR](https://jsr.io/@pup/pup) as `@pup/pup`, which is the official distribution channel. The `@hexagon/pup` package on npm (last version `1.0.0-rc.45`) and the `pup` module on
+deno.land/x (last version `1.0.4`) are discontinued and no longer updated. Use JSR.
 
 ## Contributions and Development
 

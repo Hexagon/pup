@@ -11,6 +11,27 @@ All notable changes to this project will be documented in this section.
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-18
+
+- chore(deps): Update `@cross/kv` to 0.18.3, which no longer fails writes in progress with "Database not open" when the store is closed, and no longer drops writes that start while another one is in
+  progress
+- fix(cli): Update `@pup/api-client` to 2.0.1, so `pup monitor` and plugins no longer crash with an uncaught `ECONNREFUSED` when the instance stops, and reconnect once per lost connection
+- docs: Describe where Pup is published, and that the npm and deno.land/x packages are discontinued
+- fix(upgrade): Read the version list from main instead of dev
+- fix(cli): `pup upgrade` and `pup setup` no longer use each other's messages, a failed upgrade is now reported as `Could not upgrade pup` ([#100](https://github.com/Hexagon/pup/issues/100))
+- fix(cli): `pup enable-service` suggests `--system` when a user mode install fails for root ([#66](https://github.com/Hexagon/pup/issues/66))
+- fix(core): Log lines written close together are no longer lost from the log store, so `pup logs` shows everything that was printed ([#126](https://github.com/Hexagon/pup/issues/126))
+- fix(cli): `pup monitor` streams logs again instead of exiting right away, and exits cleanly when the instance terminates ([#127](https://github.com/Hexagon/pup/issues/127))
+- fix(core): `pup status` and the API show the real exit code of a failed process instead of `1` ([#128](https://github.com/Hexagon/pup/issues/128))
+- fix(core): Processes stopped by pup show `FINISHED` instead of `ERRORED`, and "Database not open" is no longer logged on terminate ([#111](https://github.com/Hexagon/pup/issues/111),
+  [#112](https://github.com/Hexagon/pup/issues/112))
+- fix(upgrade): `pup upgrade` no longer segfaults (exit 139) after a successful install, the npm cache is no longer reloaded ([#113](https://github.com/Hexagon/pup/issues/113))
+- fix(logs): `pup logs` no longer force-unlocks the log store of a running instance ([#114](https://github.com/Hexagon/pup/issues/114))
+- fix(upgrade): `pup setup` and `pup upgrade` use the running Deno binary, so they work when `deno` is not in PATH ([#101](https://github.com/Hexagon/pup/issues/101))
+- docs(cli): `pup help` and the REST API docs state that `--expire-in` is required for `pup token`, and the help layout is fixed ([#129](https://github.com/Hexagon/pup/issues/129))
+- fix(cli): `pup run` exits within a second after termination, even when Deno would keep the process alive ~15 s after a websocket client disconnected
+  ([#134](https://github.com/Hexagon/pup/issues/134))
+
 ## [1.0.5] - 2026-12-13
 
 Includes everything from 1.0.5-dev.0 below, plus:

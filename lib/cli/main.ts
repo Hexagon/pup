@@ -73,9 +73,9 @@ async function main() {
    *
    * setup is a special command used as the pup installer, to install pup as a system cli command
    */
-  const upgradeCondition = checkedArgs.get("setup") || baseArgument === "setup"
-  const setupCondition = checkedArgs.get("upgrade") || baseArgument === "upgrade" || baseArgument === "update"
-  if (upgradeCondition || setupCondition) {
+  const setupCondition = checkedArgs.get("setup") || baseArgument === "setup"
+  const upgradeCondition = checkedArgs.get("upgrade") || baseArgument === "upgrade" || baseArgument === "update"
+  if (setupCondition || upgradeCondition) {
     try {
       await upgrade(
         checkedArgs.get("version"),
@@ -86,7 +86,7 @@ async function main() {
         setupCondition as boolean,
       )
     } catch (e) {
-      console.error(`Could not ${setupCondition ? "enable-service" : "upgrade"} pup, error: ${e instanceof Error ? e.message : "Unknown"}`)
+      console.error(`Could not ${setupCondition ? "install" : "upgrade"} pup, error: ${e instanceof Error ? e.message : "Unknown"}`)
     }
     // upgrader(...) will normally handle exiting with signal 0, so we exit with code 1 if getting here
     exit(1)
@@ -328,6 +328,10 @@ async function main() {
       exit(0)
     } catch (e) {
       console.error(`Could not install service, error: ${e instanceof Error ? e.message : "Unknown"}`)
+      // A user mode service can not be installed for root, point to --system (#66)
+      if (!system && isRootUser()) {
+        console.error("Hint: you are running as root, which user mode services do not support. Try `pup enable-service --system`, or run as a regular user.")
+      }
       exit(1)
     }
   }
@@ -418,11 +422,17 @@ async function main() {
     // Start streaming logs
     client?.on("log", logHandler as EventHandler<unknown>)
 
-    // Wait a year or so
-    await new Promise((resolve) => setTimeout(resolve, 365 * 24 * 60 * 60 * 1000))
+    // Stop streaming when the instance shuts down, instead of failing on reconnect
+    client?.on("terminating", () => {
+      console.log("Pup instance is terminating, monitor stopped.")
+      exit(0)
+    })
 
-    // Exit
-    exit(0)
+    // Keep streaming until aborted. A single setTimeout of a year overflows the
+    // 32-bit timer limit and fires after 1 ms, so wait in one-day steps instead.
+    while (true) {
+      await new Promise((resolve) => setTimeout(resolve, 24 * 60 * 60 * 1000))
+    }
   }
 
   /**
@@ -469,6 +479,7 @@ async function main() {
     } else {
       console.error("No logs found.")
     }
+    await logger.cleanup()
     return exit(0)
   }
 
@@ -605,7 +616,12 @@ async function main() {
         })
       }
 
-      // Let program end gracefully, no exit here
+      // Let program end gracefully. If something outside pup keeps the event loop alive after termination
+      // (Deno keeps a process alive ~15 s after a websocket client disconnected abruptly), exit after 1 s.
+      pup.events.on("terminated", () => {
+        const forceExitTimer = setTimeout(() => exit(0), 1000)
+        if (CurrentRuntime === Runtime.Deno) Deno.unrefTimer(forceExitTimer)
+      })
     } catch (e) {
       console.error("Could not start pup, invalid configuration:", e instanceof Error ? e.name : "Unknown")
       return exit(1)
@@ -620,3 +636,14 @@ async function main() {
 }
 
 export { main }
+
+/**
+ * Returns true when running as root on a system that reports user ids, false otherwise (also on Windows, or if the uid can not be read)
+ */
+export function isRootUser(): boolean {
+  try {
+    return Deno.uid() === 0
+  } catch (_e) {
+    return false
+  }
+}

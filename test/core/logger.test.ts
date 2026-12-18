@@ -162,3 +162,39 @@ test("Logger - getLogContents: Fetch logs by process ID and time range", async (
 
   await logger.cleanup()
 })
+
+test("Logger - init only force unlocks the ledger when asked to (#114)", async () => {
+  const storeName = await tempfile()
+  for (const [forceUnlock, expectedCalls] of [[false, 0], [true, 1]] as const) {
+    const logger = new Logger({}, storeName)
+    const kv = (logger as unknown as { kv: { forceUnlockLedger: () => Promise<void> } }).kv
+    let calls = 0
+    const original = kv.forceUnlockLedger.bind(kv)
+    kv.forceUnlockLedger = async () => {
+      calls++
+      await original()
+    }
+    await logger.init(forceUnlock)
+    assertEquals(calls, expectedCalls)
+    await logger.cleanup()
+  }
+})
+
+test("Logger - overlapping writes are all stored", async () => {
+  const logger = new Logger({ console: false }, await tempfile())
+  await logger.init()
+
+  // Start writes without awaiting them, spread over a few event loop turns, like process output arrives
+  const writes: Promise<void>[] = []
+  for (let i = 0; i < 100; i++) {
+    writes.push(logger.log("test", `Line ${i}`, { id: "overlap" }))
+    if (i % 2) await new Promise((resolve) => setTimeout(resolve, 0))
+  }
+  await Promise.all(writes)
+
+  const logs = await logger.getLogContents("overlap")
+  assertEquals(logs.length, 100)
+  assertEquals(logs.map((l) => l.text).sort(), Array.from({ length: 100 }, (_, i) => `Line ${i}`).sort())
+
+  await logger.cleanup()
+})

@@ -11,7 +11,7 @@ nav_order: 7
 ### Authentication
 
 The Pup REST API employs JWT (JSON Web Token) authentication to secure its endpoints. Before proceeding, you'll need to acquire a valid JWT. This is done by running
-`pup token --consumer <consumer-name>` at the command line, you can also provide `--expire-in <seconds>`.
+`pup token --consumer <consumer-name> --expire-in <seconds>` at the command line. `--expire-in` is required and sets the token life-time in seconds.
 
 A token can be revoked through the api section of `pup.json`.
 
