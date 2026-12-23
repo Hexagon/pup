@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this section.
 
 ## [Unreleased]
 
+- docs: Build pup.56k.guru with [ombryt](https://ombryt.56k.guru) instead of Lume/Lumocs, fix broken links and the library import example
+
 ## [1.0.7-dev.0] - 2026-12-18
 
 - fix(upgrade): `pup upgrade` on Windows no longer ends with `'"--config"' is not recognized` and exit code 1 after a successful install. cmd.exe keeps reading `pup.cmd` after pup exits, and
@@ -94,8 +96,8 @@ This release marks the initial stable release of Pup - a powerful universal proc
 - **Autostart, watch or cron:** Set up processes to start automatically, on a schedule (using cron expressions), or when files change.
 - **Service management**: Install Pup instances as a system service, supporting sysvinit, systemd, upstart, macOS, and Windows.
 - **Clustering and load balancing:** Seamlessly scale your applications with built-in clustering and load balancing capabilities.
-- **Plugins:** Extend Pup's functionality with custom plugins, such as the [Web Interface plugin](/docs/src/examples/basic-webinterface/README.md) for an intuitive graphical user interface. Create
-  your own plugins to add additional features and integrations tailored to your needs.
+- **Plugins:** Extend Pup's functionality with custom plugins, such as the [Web Interface plugin](examples/basic-webinterface/README.md) for an intuitive graphical user interface. Create your own
+  plugins to add additional features and integrations tailored to your needs.
 - **Process Telemetry and IPC:** Gain deeper insights into managed processes by gathering telemetry data, such as memory usage, from Deno client processes. Supports inter-process communication for
   connected processes to interact with each other.
 - **Rest API:** Control and monitor Pup from third party solutions using the built-in Rest API.
