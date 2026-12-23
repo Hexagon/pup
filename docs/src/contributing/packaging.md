@@ -24,6 +24,9 @@ If you have experience with software packaging, your contribution can greatly en
 
   - Pup has a file in the repository root called `versions.json` specifying the latest version of each release channel, and version requirements.
 
+- The npm package is an example of this. `deno task build-npm` builds it in `npm/`, and `deno task publish-npm` runs all checks, builds and publishes it. Pre-releases are published with the tag
+  `prerelease`.
+
 - Test your package on the intended platform. Ensure that installation is seamless and all functionalities are performing as intended.
 
 - After the package is ready, clone the Pup repository and create a new branch dedicated to your packaging work.

@@ -13,6 +13,8 @@ All notable changes to this project will be documented in this section.
 
 - feat(cluster): opt-in HTTP load balancer (`cluster.balancerType: "http"`) that adds `X-Forwarded-For` and `X-Real-IP`, so cluster instances can see the client address (#67, based on #74)
 - docs: Build pup.56k.guru with [ombryt](https://ombryt.56k.guru) instead of Lume/Lumocs, fix broken links and the library import example
+- fix(npm): The npm package `@hexagon/pup` works again. It now contains a bundled pup and a Node.js launcher that runs it on Deno, which is installed as a dependency
+  ([#105](https://github.com/Hexagon/pup/issues/105))
 
 ## [1.0.7-dev.0] - 2026-12-18
 

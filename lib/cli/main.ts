@@ -38,13 +38,23 @@ import { encodeBase64 } from "@std/encoding/base64"
 import { ApiLogItem } from "@pup/api-definitions"
 import { EventHandler } from "@pup/common/eventemitter"
 
+/** Describes the package manager that installed pup, when it is not installed by `pup setup` */
+export interface ExternalInstaller {
+  /** Command that upgrades pup, shown instead of running the built-in installer */
+  upgradeCommand: string
+  /** Directories needed in PATH for a service to find `pup` */
+  servicePath: string[]
+}
+
 /**
  * Define the main entry point of the CLI application
+ *
+ * @param installer Set when pup is installed by an external package manager
  *
  * @private
  * @async
  */
-async function main() {
+async function main(installer?: ExternalInstaller) {
   /**
    * Read and validate CLI arguments
    * - Exit on error
@@ -76,6 +86,11 @@ async function main() {
   const setupCondition = checkedArgs.get("setup") || baseArgument === "setup"
   const upgradeCondition = checkedArgs.get("upgrade") || baseArgument === "upgrade" || baseArgument === "update"
   if (setupCondition || upgradeCondition) {
+    // The built-in installer would add a second installation next to this one
+    if (installer) {
+      console.error(`This pup is managed by a package manager. To upgrade it, run: ${installer.upgradeCommand}`)
+      return exit(1)
+    }
     try {
       await upgrade(
         checkedArgs.get("version"),
@@ -106,7 +121,7 @@ async function main() {
   if (checkedArgs.get("help") || !baseArgument || baseArgument === "help") {
     printUsage()
     console.log("")
-    printFlags(checkedArgs.getBoolean("external-installer"))
+    printFlags(installer !== undefined || checkedArgs.getBoolean("external-installer"))
     exit(0)
   }
 
@@ -313,7 +328,7 @@ async function main() {
     const env = checkedArgs.getArray("env") || []
 
     try {
-      const result = await installService({ system, name, cmd, cwd: cwdArg, user, home, env }, checkedArgs.getBoolean("dry-run"))
+      const result = await installService({ system, name, cmd, cwd: cwdArg, user, home, env, path: installer?.servicePath }, checkedArgs.getBoolean("dry-run"))
       if (result.manualSteps && result.manualSteps.length) {
         console.log(Colors.bold("To complete the installation, carry out these manual steps:"))
         result.manualSteps.forEach((step, index) => {

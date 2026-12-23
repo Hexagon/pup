@@ -93,8 +93,8 @@ Each channel serves different purposes, so choose the one that best fits your ne
 
 ## Where Pup is published
 
-Pup is published on [JSR](https://jsr.io/@pup/pup) as `@pup/pup`, which is the official distribution channel. The `@hexagon/pup` package on npm (last version `1.0.0-rc.45`) and the `pup` module on
-deno.land/x (last version `1.0.4`) are discontinued and no longer updated. Use JSR.
+Pup is published on [JSR](https://jsr.io/@pup/pup) as `@pup/pup`, which is the official distribution channel, and on npm as [`@hexagon/pup`](https://www.npmjs.com/package/@hexagon/pup). The npm
+versions up to and including `1.0.0-rc.45` do not work. The `pup` module on deno.land/x (last version `1.0.4`) is discontinued and no longer updated.
 
 ## Contributions and Development
 

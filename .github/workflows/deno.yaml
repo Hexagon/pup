@@ -25,3 +25,48 @@ jobs:
 
       - name: Run all checks
         run: deno task check
+
+  npm-package:
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v5
+
+      - name: Use Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Use Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Build and pack
+        run: deno task build-npm && cd npm && npm pack
+
+      - name: Install the package
+        run: npm install -g ./npm/hexagon-pup-*.tgz
+
+      - name: Run pup from the package
+        working-directory: ${{ runner.temp }}
+        run: |
+          pup --version
+          pup init --id test --cmd "node --version" --autostart
+          pup run > run.log 2>&1 &
+          sleep 10
+          pup status
+          pup terminate
+          wait
+          cat run.log
+          grep "test:stdout" run.log

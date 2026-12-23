@@ -52,6 +52,7 @@ node_modules
 .npmrc
 package.json
 *.tgz
+/npm/
 
 # Bun files
 .bun.lockb
