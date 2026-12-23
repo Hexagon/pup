@@ -11,8 +11,8 @@ nav_order: 6
 Pup can be integrated into your application. Simply import it from your preferred location. We recommend [jsr.io/@pup/pup](https://jsr.io/@pup/pup). Here's how you can set up your main script:
 
 ```ts
-// Change 1.0.6 to the latest available version
-import { Configuration, Pup } from "jsr:@pup/pup@1.0.6/lib"
+// Change 1.0.7 to the latest available version
+import { Configuration, Pup } from "jsr:@pup/pup@1.0.7/lib"
 
 const configuration: Configuration = {
   "logger": {
