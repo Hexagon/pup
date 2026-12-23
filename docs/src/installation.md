@@ -50,6 +50,21 @@ The upgrader will check if your currently installed version of Deno is compatibl
 After the installation or upgrade is complete, you will see a message indicating the installation path of the Pup executable. To use the pup command from any location in your terminal, ensure that the
 installation path is added to your system's PATH environment variable.
 
+## Installing from npm
+
+If you have Node.js (version `18` or higher), you can install Pup from npm instead, without installing Deno first:
+
+```bash
+npm install -g @hexagon/pup
+```
+
+Pup still runs on Deno, which is installed as a dependency of the package. On platforms where the `deno` npm package has no binary, such as Alpine Linux, `deno` has to be available in your PATH.
+
+- Upgrade with `npm install -g @hexagon/pup@latest`. `pup upgrade` is not available, and only prints this command.
+- Add `@prerelease` to the package name for the latest pre-release version. There is no `canary` channel on npm.
+- Pup gets its default permissions. `--all-permissions` and `--unsafely-ignore-certificate-errors` are only available when installing with Deno.
+- Install Pup either from npm or with Deno, not both, as both provide the command `pup`.
+
 ## Release channels
 
 The available channels are:
@@ -69,8 +84,8 @@ Each channel serves different purposes, so choose the one that best fits your ne
 
 ## Where Pup is published
 
-Pup is published on [JSR](https://jsr.io/@pup/pup) as `@pup/pup`, which is the official distribution channel. The `@hexagon/pup` package on npm (last version `1.0.0-rc.45`) and the `pup` module on
-deno.land/x (last version `1.0.4`) are discontinued and no longer updated. Use JSR.
+Pup is published on [JSR](https://jsr.io/@pup/pup) as `@pup/pup`, which is the official distribution channel, and on npm as [`@hexagon/pup`](https://www.npmjs.com/package/@hexagon/pup). The npm
+versions up to and including `1.0.0-rc.45` do not work. The `pup` module on deno.land/x (last version `1.0.4`) is discontinued and no longer updated.
 
 ## Verifying the Installation
 

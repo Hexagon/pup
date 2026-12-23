@@ -1,6 +1,6 @@
 {
   "name": "@pup/pup",
-  "version": "1.0.7-dev.0",
+  "version": "1.0.7",
 
   "exports": {
     ".": "./pup.ts",
@@ -10,18 +10,18 @@
   "fmt": {
     "lineWidth": 200,
     "semiColons": false,
-    "exclude": ["cov_profile", "docs/_site"]
+    "exclude": ["cov_profile", "docs/_site", "npm"]
   },
 
   "lint": {
-    "exclude": ["cov_profile", "docs/_site", "docs/src/examples/**", "tools/"],
+    "exclude": ["cov_profile", "docs/_site", "docs/src/examples/**", "tools/", "npm"],
     "rules": {
       "exclude": ["verbatim-module-syntax", "no-node-globals"]
     }
   },
 
   "publish": {
-    "exclude": ["docs", ".github", "tools"]
+    "exclude": ["docs", ".github", "tools", "npm"]
   },
 
   "tasks": {
@@ -30,9 +30,9 @@
     "check-coverage": "deno task check && genhtml cov_profile.lcov --output-directory cov_profile/html && lcov --list cov_profile.lcov && deno run --allow-net --allow-read https://deno.land/std/http/file_server.ts cov_profile/html",
     "build-schema": "deno run --allow-write --allow-read --allow-env=XDG_DATA_HOME,HOME tools/build-schema.ts && deno fmt",
     "build-versions": "deno run --allow-read --allow-write --allow-env tools/release.ts && deno fmt",
-    "generate-package-json": "deno run -A tools/generate-package-json.ts",
-    "build": "deno task check && deno task build-schema && deno task build-versions && deno task generate-package-json && npm pack",
-    "publish-npm": "deno task build && npm publish"
+    "build-npm": "deno run -A tools/build-npm.ts",
+    "build": "deno task check && deno task build-schema && deno task build-versions && deno task build-npm",
+    "publish-npm": "deno task build && cd npm && npm publish"
   },
 
   "imports": {
