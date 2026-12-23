@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+/**
+ * Launcher of the npm package. Pup runs on Deno, so this starts the bundled pup using the Deno binary from the
+ * npm package `deno`, or `deno` from PATH where that package has no binary (for example Alpine Linux).
+ *
+ * This file is CommonJS, and has no extension so that the directory can be used as PATH by `pup enable-service`.
+ */
+"use strict"
+
+const { spawn } = require("node:child_process")
+const { constants } = require("node:os")
+const { join } = require("node:path")
+
+function findDeno() {
+  try {
+    // Resolve the binary itself. The bin script of the package would work, but does not forward signals.
+    return require("deno/install_api.cjs").runInstall()
+  } catch (_e) {
+    return "deno"
+  }
+}
+
+const denoArgs = require("../dist/deno-args.json")
+const child = spawn(findDeno(), ["run", ...denoArgs, join(__dirname, "../dist/cli/pup.js"), ...process.argv.slice(2)], {
+  stdio: "inherit",
+  env: { ...process.env, PUP_NPM_NODE: process.execPath },
+})
+
+// Ctrl+C in a terminal reaches the child too, and must not be sent twice
+process.on("SIGINT", () => {
+  if (!process.stdin.isTTY) child.kill("SIGINT")
+})
+for (const signal of ["SIGTERM", "SIGHUP"]) {
+  process.on(signal, () => child.kill(signal))
+}
+
+child.on("error", (e) => {
+  console.error(
+    e.code === "ENOENT"
+      ? "Could not find Deno, which pup needs to run. Reinstall @hexagon/pup including optional dependencies, or install Deno from https://deno.com."
+      : `Could not start pup: ${e.message}`,
+  )
+  process.exit(1)
+})
+child.on("exit", (code, signal) => {
+  process.exit(signal ? 128 + constants.signals[signal] : code)
+})
