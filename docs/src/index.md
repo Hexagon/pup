@@ -1,5 +1,9 @@
 ---
 title: "Overview"
+seo_title: "Pup - Universal process manager for Linux, macOS and Windows"
+metas:
+  title: "=seo_title"
+description: "Keep scripts, applications and services alive with Pup: autostart, cron, file watching, clustering, and system services on Linux, macOS and Windows."
 nav_order: 1
 ---
 
