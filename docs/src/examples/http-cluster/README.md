@@ -79,6 +79,8 @@ Use the TCP load balancer when:
 
 - The HTTP load balancer only works with HTTP/HTTPS traffic
 - For other protocols, use an external load balancer like NGINX or HAProxy
+- The backend sees its own address in the `Host` header, for example `127.0.0.1:8080`, not the host name that the client used
+- If `HTTP_PROXY` is set in the environment of pup, also set `NO_PROXY=127.0.0.1`, or requests to the backends go through that proxy
 - WebSocket upgrades are not proxied in `http` mode, use `tcp` for WebSocket traffic
 - Clients can send their own `X-Forwarded-For`; pup appends the real client address last, so only trust the last entry (or `X-Real-IP`) unless pup sits behind a proxy you control
 - The `X-Forwarded-For` header can contain multiple IPs if the request passed through multiple proxies
