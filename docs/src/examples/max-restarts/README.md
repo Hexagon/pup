@@ -1,3 +1,9 @@
+---
+title: "Max restarts and backoff"
+parent: Examples
+nav_order: 9
+---
+
 # Max Restarts and Exponential Backoff Example
 
 This example demonstrates how to configure restart limits and exponential backoff for processes that may fail.

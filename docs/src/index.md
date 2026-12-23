@@ -19,7 +19,8 @@ Pup is a powerful universal process manager developed with Deno, designed to kee
   telemetry feature also enables inter-process communication, allowing connected processes to interact with one another.
 - **Rest API:** Control and monitor Pup from third party solutions using the built-in Rest API.
 
-> **Note** Programmatic usage, process telemetry, and IPC are currently available only when running Deno client processes. { .note }
+> [!NOTE]
+> Programmatic usage, process telemetry, and IPC are currently available only when running Deno client processes.
 
 Pup is centered on a single configuration file, `pup.json`, which manages all aspects of the processes to be executed, including their execution methods and logging handling.
 [JSON5](https://github.com/json5/json5) syntax is supported.

@@ -16,7 +16,7 @@ pup/
 ├── test/                  # Test files
 │   ├── cli/              # CLI tests
 │   └── core/             # Core functionality tests
-├── docs/                  # Documentation (Lume-based site)
+├── docs/                  # Documentation (site built with ombryt)
 │   └── src/
 │       ├── examples/      # Usage examples
 │       ├── usage/         # Usage guides
@@ -100,4 +100,5 @@ Pup is part of an ecosystem of packages available on JSR:
 
 ## Documentation
 
-Full documentation is available at [pup.56k.guru](https://pup.56k.guru), built from `docs/src/` using Lume.
+Full documentation is available at [pup.56k.guru](https://pup.56k.guru), built from `docs/src/` using [ombryt](https://ombryt.56k.guru). Preview it with `ombryt -C docs serve`;
+`ombryt -C docs build --strict` checks the links. Pushes to `main` deploy the site.

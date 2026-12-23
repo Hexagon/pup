@@ -1,0 +1,11 @@
+# https://pup.56k.guru, built with ombryt (https://ombryt.56k.guru) by .github/workflows/pages.yaml
+
+[site]
+url = "https://pup.56k.guru"
+title = "Pup - The Manual"
+description = "Universal Process Manager"
+language = "en"
+
+[build]
+theme = "docs"
+strict_links = true
