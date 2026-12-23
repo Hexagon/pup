@@ -277,9 +277,20 @@ export class LoadBalancer {
       // Forward the request to the backend
       return await this.forwardHttpRequest(req, backend, remoteAddr)
     } catch (error) {
-      this.handleConnectionFailure(backend)
+      // A request also fails when the client disconnects, only count it if the backend can not be reached
+      if (!await this.isReachable(backend)) this.handleConnectionFailure(backend)
       this.loggerCallback("error", "loadbalancer", `HTTP proxy error: ${error}`)
       return new Response("Bad Gateway", { status: 502 })
+    }
+  }
+
+  private async isReachable(backend: InternalBackend): Promise<boolean> {
+    try {
+      const connection = await Deno.connect(backend)
+      connection.close()
+      return true
+    } catch (_e) {
+      return false
     }
   }
 
@@ -294,7 +305,8 @@ export class LoadBalancer {
   }
 
   private async forwardHttpRequest(req: Request, backend: InternalBackend, clientAddr: Deno.NetAddr): Promise<Response> {
-    this.updateBackendConnectionStatus(backend, true)
+    // Not using updateBackendConnectionStatus, it resets failedTransmissions and nothing is connected yet
+    backend.connections++
 
     try {
       // Build the backend URL

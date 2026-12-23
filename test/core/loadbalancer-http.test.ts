@@ -178,3 +178,51 @@ test("LoadBalancer HTTP - passes redirects and compressed bodies through unchang
     await backendServer.shutdown()
   }
 })
+
+test("LoadBalancer HTTP - marks an unreachable backend as down, but not when clients disconnect", async () => {
+  const backendPort = 8097
+  const unreachablePort = 8099
+  const lbPort = 8098
+  const backendServer = Deno.serve({
+    port: backendPort,
+    hostname: "127.0.0.1",
+    onListen: () => {},
+    handler: async (req) => {
+      await req.body?.pipeTo(new WritableStream()).catch(() => {})
+      return new Response("ok")
+    },
+  })
+  const loadBalancer = new LoadBalancer(
+    [{ host: "127.0.0.1", port: backendPort }, { host: "127.0.0.1", port: unreachablePort }],
+    BalancingStrategy.ROUND_ROBIN,
+    120,
+    loggerCallback,
+    LoadBalancerType.HTTP,
+  )
+  loadBalancer.start(lbPort)
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  try {
+    const statuses: number[] = []
+    for (let i = 0; i < 20; i++) {
+      const response = await fetch(`http://127.0.0.1:${lbPort}/`)
+      await response.body?.cancel()
+      statuses.push(response.status)
+    }
+    // Every other request fails until the backend is marked as down after five failures
+    assertEquals(statuses.filter((status) => status === 502).length, 5)
+    assertEquals(loadBalancer.backends.map((backend) => backend.up), [true, false])
+
+    // Disconnect in the middle of a request body, more times than it takes to mark a backend as down
+    for (let i = 0; i < 7; i++) {
+      const connection = await Deno.connect({ hostname: "127.0.0.1", port: lbPort })
+      await connection.write(new TextEncoder().encode("POST / HTTP/1.1\r\nHost: localhost\r\nContent-Length: 1000\r\n\r\nabc"))
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      connection.close()
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    assertEquals(loadBalancer.backends.map((backend) => backend.up), [true, false])
+  } finally {
+    loadBalancer.close()
+    await backendServer.shutdown()
+  }
+})
