@@ -14,7 +14,8 @@ In this section, we will answer some frequently asked questions about Pup.
 A: Yes, Pup is a language-agnostic process manager. You can use it to manage processes written in any programming language. Just specify the command to execute in the `cmd` property of the
 `ProcessConfiguration` object.
 
-> **Note** As a library, Pup is only available for Deno. { .note }
+> [!NOTE]
+> As a library, Pup is only available for Deno.
 
 **Q: How do I handle environment variables?**
 

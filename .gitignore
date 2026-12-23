@@ -43,7 +43,7 @@ cov_profile
 *.lcov
 coverage
 
-# Lumocs generated site
+# Generated documentation site
 _site
 
 # Node/npm files

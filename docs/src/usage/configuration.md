@@ -31,8 +31,9 @@ Then, add the following basic configuration to the file:
 This defines a single process named example that runs a Deno script (app.ts) with the `--allow-net` flag. You can customize the configuration to suit your needs by adding more processes or updating
 the existing process definition.
 
-> **Note**: If you quickly want to scaffold a new configuration file, you can use the cli helpers `pup init`, `append`, and `remove`. More on this at
-> [Configuring using the cli](../#configuring-using-the-cli). { .note }
+> [!NOTE]
+> If you quickly want to scaffold a new configuration file, you can use the cli helpers `pup init`, `append`, and `remove`. More on this at
+> [Configuring using the cli](basics.md#configuring-using-the-cli).
 
 ## Process configuration
 
@@ -75,7 +76,7 @@ You need to specify one of these for each process, else the process will never s
 
 ### Clustering
 
-- `cluster` (optional): An object specifying options to run this process in multiple instances, more on this at [6. Clusters and Load Balancer](/scaling.html)
+- `cluster` (optional): An object specifying options to run this process in multiple instances, more on this at [6. Clusters and Load Balancer](scaling.md)
   - `instances`: The number of instances to run using this configuration.
   - `startPort` (optional): A number specifying the port on which each instance should listen. This is incremented for each instance and passed by environment variable `PUP_CLUSTER_PORT`.
   - `commonPort` (optional): A number specifying a common port for all instances, opened by the built in load balancer.

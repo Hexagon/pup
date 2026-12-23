@@ -9,7 +9,7 @@ nav_order: 4
 ---
 
 This section covers three options for running Pup at boot: using [Docker](#using-docker) (for Mac, Windows, and Linux),systemd/sysvinit/docker-init/upstart (for Linux), and
-[Launchd](#using-launchd-on-macos) (for macOS).
+[Launchd](#manual-guide-using-launchd) (for macOS).
 
 ## Using the CLI
 
@@ -24,9 +24,11 @@ supported with launchd or systemd.
 
 ### User Mode Installation
 
-> **Note** This mode is only supported with systemd or launchd, but will work witout root privileges. { .note }
+> [!NOTE]
+> This mode is only supported with systemd or launchd, but will work witout root privileges.
 
-> **Note** If you are logged in as root, for example in a container, use the System Mode Installation below. { .note }
+> [!NOTE]
+> If you are logged in as root, for example in a container, use the System Mode Installation below.
 
 1. If using systemd, enable `linger` for your user to run user services without being logged in:
 
@@ -96,7 +98,7 @@ RUN mkdir /app
 COPY . /app/
 
 # Install pup - Pin this url to a specific version in production
-RUN ["deno","install","-Afrn","pup", "jsr:@pup/pup@$PUP_VERSION"]
+RUN ["deno","install","-Afrn","pup", "jsr:@pup/pup@1.0.6"]
 
 # Go!
 ENTRYPOINT ["sh", "-c", "cd /app && pup run"]

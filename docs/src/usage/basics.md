@@ -57,7 +57,8 @@ customize the output:
 - `--start <iso860-timestamp>`: (optional) Allows you to display logs that were generated after a specified timestamp. The timestamp should be in the ISO8601 format.
 - `--end <iso860-timestamp>`: (optional) Lets you display logs generated before a particular timestamp. The timestamp should be in the ISO8601 format.
 
-> **Note**: The internal logger keeps logs for a default period of 24 hours. You can modify this setting via the global logger configuration. { .note }
+> [!NOTE]
+> The internal logger keeps logs for a default period of 24 hours. You can modify this setting via the global logger configuration.
 
 To use the `logs` command, execute the following commands:
 
@@ -153,7 +154,8 @@ Example:
 pup append --id anotherprocess --cmd "python script.py" --cwd /path/to/another/project
 ```
 
-> **Warning** When using `append` to modify an existing configuration file, any comments will be stripped. { .note }
+> [!WARNING]
+> When using `append` to modify an existing configuration file, any comments will be stripped.
 
 ### Single command usage
 
