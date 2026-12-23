@@ -1,3 +1,9 @@
+---
+title: "HTTP cluster w/ X-Forwarded-For"
+parent: Examples
+nav_order: 10
+---
+
 # HTTP Cluster Example with X-Forwarded-For Support
 
 This example demonstrates how to use Pup's HTTP load balancer with clustering to properly forward client IP addresses through the `X-Forwarded-For` and `X-Real-IP` headers.
