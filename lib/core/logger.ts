@@ -39,8 +39,7 @@ class Logger {
   constructor(globalConfiguration: GlobalLoggerConfiguration, storeName?: string) {
     this.config = globalConfiguration
     this.storeName = storeName
-    // The index cache (@cross/kv 0.18+) is left off, the log store is opened the same way as before
-    this.kv = new KV({ autoSync: false, enableIndexCache: false })
+    this.kv = this.createStore()
   }
 
   /**
@@ -51,11 +50,42 @@ class Logger {
    *                    `pup logs` cli command, must not, as they could remove a lock held by the running instance (#114).
    */
   public async init(forceUnlock = false): Promise<void> {
-    await this.kv.open(this.storeName!)
+    try {
+      await this.kv.open(this.storeName!)
+    } catch (e) {
+      // Readers report the problem, the main process has to start even if the log store is damaged
+      if (!forceUnlock) throw e
+      await this.replaceStore(e)
+      return
+    }
 
     if (forceUnlock) {
       await this.kv.forceUnlockLedger()
     }
+  }
+
+  /**
+   * Move a log store that can not be opened out of the way, and start with an empty one. If that is not possible either,
+   * continue without a log store.
+   */
+  private async replaceStore(reason: unknown): Promise<void> {
+    const cause = reason instanceof Error ? (reason.cause instanceof Error ? reason.cause.message : reason.message) : "Unknown"
+    const backupName = `${this.storeName}.corrupt`
+    this.kv = this.createStore()
+    try {
+      await Deno.rename(this.storeName!, backupName)
+      await this.kv.open(this.storeName!)
+      this.error("logger", `The log store could not be opened (${cause}). It was moved to '${backupName}', and a new one was created.`)
+    } catch (e) {
+      // A store that failed to open can still report being open, use a fresh instance
+      this.kv = this.createStore()
+      this.error("logger", `The log store could not be opened (${cause}) or replaced (${e instanceof Error ? e.message : "Unknown"}). Continuing without it.`)
+    }
+  }
+
+  private createStore(): KV {
+    // The index cache (@cross/kv 0.18+) is left off, the log store is opened the same way as before
+    return new KV({ autoSync: false, enableIndexCache: false })
   }
 
   // Run store operations one at a time, in call order. Returns the result of the operation.

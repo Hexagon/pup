@@ -115,6 +115,12 @@ class Cluster extends Process {
 
       this.loadBalancerWorker = new Worker(new URL("../workers/loadbalancer.js", import.meta.url).href, { type: "module" })
 
+      // An unhandled error in the worker would otherwise end pup itself
+      this.loadBalancerWorker.onerror = (event) => {
+        event.preventDefault()
+        this.pup.logger.error("loadbalancer", `Load balancer failed: ${event.message ?? "Unknown"}`, this.config)
+      }
+
       // handle log messages from worker
       this.loadBalancerWorker.onmessage = (event) => {
         if (event.data && event.data.operation === "log") {

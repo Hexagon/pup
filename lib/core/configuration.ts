@@ -23,6 +23,8 @@ export const DEFAULT_SECRET_LENGTH_BYTES = 64
 export const DEFAULT_SECRET_FILE_PERMISSIONS = 0o600
 export const DEFAULT_SECRET_KEY_ALGORITHM = "HS512"
 export const DEFAULT_REST_API_HOSTNAME = "127.0.0.1"
+export const API_PORT_ATTEMPTS = 10 // Number of ports to try when no port is configured
+export const API_RETRY_INTERVAL_MS = 5_000 // Time between attempts to listen on a configured port that is in use
 
 // Prop file constants
 export const DEFAULT_PROP_FILE_PERMISSIONS = 0o600

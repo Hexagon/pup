@@ -9,6 +9,21 @@ nav_order: 13
 
 All notable changes to this project will be documented in this section.
 
+## [1.0.8] - 2026-12-24
+
+- fix(cli): `pup run` stops its processes and shuts down cleanly on `SIGTERM` (`systemctl stop`, `docker stop`, `kill`) instead of exiting right away and leaving them running. If your container
+  runtime or service manager kills pup before `terminateTimeout` (default 30 s), increase its stop timeout or lower `terminateTimeout`
+- fix(core): Starting a process that is still stopping no longer runs it twice, with one run out of control. It now starts when the previous run has exited
+- fix(core): Stopping a process with `overrun` stops all of its runs, not only the last one
+- fix(core): Clusters respect `restartDelayMs` and `restartBackoffMs` when all instances have exited, instead of restarting every second
+- fix(core): A damaged log store no longer prevents pup from starting. It is moved to `.main.db.corrupt` and a new one is created
+- fix(core): Pup no longer crashes, leaving processes running, when the API port or the `commonPort` of a cluster is in use, or when a `watch` path does not exist. Occupied configured ports are
+  retried every 5 seconds, and without a configured API port another one is picked, so several instances can start at the same time
+- fix(loadbalancer): Connections and requests to an unreachable instance are sent to another one instead of hanging (`tcp`) or failing with 502 (`http`), and instances marked as down are used again as
+  soon as they are needed and respond
+- fix(deps): `@cross/kv` 0.18.4 is used when available. It no longer loses writes made while the store is being vacuumed
+- fix(cli): `pup start`, `stop`, `restart`, `block`, `unblock` and `logs --id` work for process ids with upper case letters
+
 ## [1.0.7] - 2026-12-23
 
 Includes everything from 1.0.7-dev.0 below, plus:

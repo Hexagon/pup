@@ -6,6 +6,8 @@
  */
 
 import {
+  API_PORT_ATTEMPTS,
+  API_RETRY_INTERVAL_MS,
   type Configuration,
   DEFAULT_INTERNAL_LOG_HOURS,
   DEFAULT_SECRET_FILE_PERMISSIONS,
@@ -53,6 +55,8 @@ class Pup {
   private watchdogTimer?: ReturnType<typeof setTimeout>
 
   private maintenanceTimer?: ReturnType<typeof setTimeout>
+
+  private apiRetryTimer?: ReturnType<typeof setTimeout>
 
   public temporaryStoragePath?: string
   public persistentStoragePath?: string
@@ -262,6 +266,10 @@ class Pup {
     try {
       // Loop through all processes, checking if some actions are needed
       for (const process of this.allProcesses()) {
+        // Every instance of a cluster is checked on its own. The cluster itself has no exit time or restart count,
+        // so handling it here would restart all instances right away, ignoring the configured delay and limit.
+        if (process.isCluster()) continue
+
         const status = process.getStatus()
         const config = process.getConfig()
 
@@ -371,24 +379,52 @@ class Pup {
     const secret = await this.secret?.load()
     if (!secret) return
 
-    const port = await this.port?.generate(async () => {
-      const resultingPort = this.configuration.api?.port || await findFreePort()
-      return resultingPort.toString()
-    })
-
-    // Initializing rest api
+    // Initialize rest api
     this.logger.info("rest", "Initializing rest api")
 
-    // Initialize rest api
-    try {
-      this.restApi = new RestApi(this, this.configuration.api?.hostname, parseInt(port!, 10), secret)
-      this.restApi.start()
-    } catch (e) {
-      this.logger.error(
-        "rest",
-        `An error occured while inizializing the rest api: ${e instanceof Error ? e.message : "Unknown"}`,
-      )
+    const configuredPort = this.configuration.api?.port
+    let port = configuredPort || await findFreePort()
+    for (let attempt = 1;; attempt++) {
+      try {
+        await this.port?.generate(() => Promise.resolve(port.toString()))
+        await this.listen(port, secret)
+        return
+      } catch (e) {
+        const message = e instanceof Error ? e.message : "Unknown"
+        if (configuredPort || attempt >= API_PORT_ATTEMPTS) {
+          this.logger.error("rest", `Could not start the rest api on port ${port}, pup continues without it: ${message}`)
+          if (configuredPort) this.retryApi(port, secret)
+          return
+        }
+        // Another process, such as a pup instance starting at the same time, took the port after it was found to be free
+        this.logger.warn("rest", `Could not start the rest api on port ${port}, trying another one: ${message}`)
+        port = await findFreePort({ startPort: port + 1 })
+      }
     }
+  }
+
+  /**
+   * Starts the rest api, and returns when it accepts connections. Throws if it can not listen on the port.
+   */
+  private async listen(port: number, secret: string) {
+    const restApi = new RestApi(this, this.configuration.api?.hostname, port, secret)
+    this.restApi = restApi
+    // start() does not return until the api is closed
+    await Promise.race([restApi.listening, restApi.start()])
+  }
+
+  /**
+   * Keep trying to start the rest api on a configured port, it may still be held by an instance that is shutting down
+   */
+  private retryApi(port: number, secret: string) {
+    this.apiRetryTimer = setTimeout(async () => {
+      try {
+        await this.listen(port, secret)
+        this.logger.info("rest", `The rest api is now available on port ${port}`)
+      } catch (_e) {
+        if (!this.requestTerminate) this.retryApi(port, secret)
+      }
+    }, API_RETRY_INTERVAL_MS)
   }
 
   /**
@@ -510,6 +546,7 @@ class Pup {
 
     clearTimeout(this.watchdogTimer)
     clearTimeout(this.maintenanceTimer)
+    clearTimeout(this.apiRetryTimer)
 
     await this.logger.log("terminate", "Termination requested")
 

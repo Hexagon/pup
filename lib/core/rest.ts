@@ -90,11 +90,15 @@ export class RestApi {
   public port: number
   public hostname: string
 
+  /** Resolves when the api accepts connections */
+  public readonly listening: Promise<void>
+
   constructor(pup: Pup, hostname: string | undefined, port: number, jwtSecret: string) { // Takes a Pup instance
     this.pupApi = new PupApi(pup)
     this.app = new Application()
     this.router = new Router()
     this.appAbortController = new AbortController()
+    this.listening = new Promise((resolve) => this.app.addEventListener("listen", () => resolve()))
     this.port = port
     this.hostname = hostname || DEFAULT_REST_API_HOSTNAME
     this.secret = jwtSecret

@@ -12,7 +12,7 @@ import { type Configuration, DEFAULT_REST_API_HOSTNAME, DEFAULT_SECRET_LENGTH_BY
 // Import CLI utilities
 import { printFlags, printHeader, printUsage } from "./output.ts"
 import { checkArguments, parseArguments } from "./args.ts"
-import { appendConfigurationFile, createConfigurationFile, findConfigFile, removeFromConfigurationFile } from "./config.ts"
+import { appendConfigurationFile, createConfigurationFile, findConfigFile, removeFromConfigurationFile, resolveProcessId } from "./config.ts"
 import { printStatus } from "./status.ts"
 import { upgrade } from "./upgrade.ts"
 
@@ -461,7 +461,7 @@ async function main(installer?: ExternalInstaller) {
     const endTimestamp = checkedArgs.get("end") ? new Date(Date.parse(checkedArgs.get("end")!)).getTime() : undefined
     const numberOfRows = checkedArgs.get("n") ? parseInt(checkedArgs.get("n")!, 10) : undefined
     const logs = await logger.getLogContents(
-      (!checkedArgs.get("id") || checkedArgs.get("id") === "") ? undefined : checkedArgs.get("id")!.toLowerCase(),
+      (!checkedArgs.get("id") || checkedArgs.get("id") === "") ? undefined : resolveProcessId(checkedArgs.get("id")!, configuration!.processes),
       startTimestamp,
       endTimestamp,
       (!checkedArgs.get("severity") || checkedArgs.get("severity") === "") ? undefined : checkedArgs.get("severity")!.toLowerCase(),
@@ -629,6 +629,14 @@ async function main(installer?: ExternalInstaller) {
         Deno.addSignalListener("SIGINT", async () => {
           await pup.terminate(30000)
         })
+
+        // Service managers, container runtimes and `kill` ask pup to stop using SIGTERM. Without a handler, pup would
+        // exit right away and leave its child processes running. (Deno can not listen for SIGTERM on Windows)
+        if (Deno.build.os !== "windows") {
+          Deno.addSignalListener("SIGTERM", async () => {
+            await pup.terminate(30000)
+          })
+        }
       }
 
       // Let program end gracefully. If something outside pup keeps the event loop alive after termination
