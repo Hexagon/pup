@@ -1,5 +1,6 @@
 import { assertEquals } from "@std/assert"
 import { generateConfiguration } from "../../lib/core/configuration.ts"
+import { resolveProcessId } from "../../lib/cli/config.ts"
 import { test } from "@cross/test"
 
 test("Configuration - generateConfiguration creates a basic configuration", () => {
@@ -24,4 +25,12 @@ test("Configuration - generateConfiguration creates a basic configuration", () =
       watch: [". test"],
     }],
   })
+})
+
+test("Configuration - resolveProcessId returns the id as configured, ignoring case", () => {
+  const processes = [{ id: "MyApp" }, { id: "MyCluster", cluster: { instances: 2 } }]
+  assertEquals(resolveProcessId("myapp", processes), "MyApp")
+  assertEquals(resolveProcessId("MYCLUSTER-2", processes), "MyCluster-2")
+  assertEquals(resolveProcessId("myapp-2", processes), "myapp-2")
+  assertEquals(resolveProcessId("core", processes), "core")
 })

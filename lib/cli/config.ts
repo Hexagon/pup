@@ -173,3 +173,23 @@ export async function findConfigFile(cwd: string, useConfigFile?: boolean, argum
     return jsonPath
   }
 }
+
+/**
+ * Finds the id of a process as it is written in the configuration, ignoring case. The log store is case sensitive.
+ *
+ * Also handles cluster instances (`<cluster id>-<n>`). Ids that are not in the configuration, such as `core`, are returned as is.
+ *
+ * @param id - Process id, as entered by the user
+ * @param processes - Configured processes
+ */
+export function resolveProcessId(id: string, processes: ProcessConfiguration[]): string {
+  const wanted = id.trim().toLowerCase()
+  for (const process of processes) {
+    const configured = process.id.toLowerCase()
+    if (configured === wanted) return process.id
+    if (process.cluster && wanted.startsWith(`${configured}-`) && /^\d+$/.test(wanted.slice(configured.length + 1))) {
+      return process.id + wanted.slice(configured.length)
+    }
+  }
+  return id.trim()
+}

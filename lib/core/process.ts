@@ -54,8 +54,8 @@ class Process {
   public readonly config: ProcessConfiguration
   public readonly pup: Pup
 
-  // Subprocess runner
-  private runner?: Runner | WorkerRunner
+  // Subprocess runners, more than one if `overrun` is enabled
+  private runners: Set<Runner | WorkerRunner> = new Set()
 
   // Allow manual block
   private blocked = false
@@ -167,6 +167,13 @@ class Process {
       return
     }
 
+    // The previous run has not exited yet, starting now would leave pup without control of it. Start when it is done.
+    if (this.status === ApiProcessState.STOPPING) {
+      logger.log("starting", `Process is stopping, will start when it has exited`, this.config)
+      this.pendingRestartReason = reason ?? "start"
+      return
+    }
+
     // Do not restart if maximum number of restarts are exhausted and reason is restart
     if (this.restarts >= (this.config.restartLimit ?? Infinity) && restart) {
       logger.log("exhausted", `Maximum number of starts exhausted, refusing to start`, this.config)
@@ -189,13 +196,15 @@ class Process {
     if (this.config.watch) this.setupWatch(this.config.watch)
 
     // Start process (await for it to exit)
+    let runner: Runner | WorkerRunner
     if (this.config.worker) {
-      this.runner = new WorkerRunner(this.pup, this.config)
+      runner = new WorkerRunner(this.pup, this.config)
     } else if (this.config.cmd) {
-      this.runner = new Runner(this.pup, this.config)
+      runner = new Runner(this.pup, this.config)
     } else {
       throw new Error("No command or worker specified")
     }
+    this.runners.add(runner)
 
     // Update restart counter, this is reset on successful exit, new cron run, or manual .stop()
     if (restart) {
@@ -205,12 +214,15 @@ class Process {
     // Try to start
     try {
       this.pendingRestartReason = undefined
-      const result = await this.runner.run((pid?: number) => {
+      const result = await runner.run((pid?: number) => {
         // Process started
         this.setStatus(ApiProcessState.RUNNING)
         this.pid = pid
         this.started = new Date()
       })
+
+      this.runners.delete(runner)
+      if (this.isStillRunning(`Process exited with code ${result.code}`)) return
 
       this.code = result.code
       this.signal = result.signal as string
@@ -239,6 +251,9 @@ class Process {
         logger.log("errored", `Process exited with code ${result.code}`, this.config)
       }
     } catch (e) {
+      this.runners.delete(runner)
+      if (this.isStillRunning(`Process exited with error: ${e}`)) return
+
       this.code = 1
       this.signal = undefined
       this.setStatus(ApiProcessState.ERRORED)
@@ -247,7 +262,18 @@ class Process {
 
     this.exited = new Date()
     this.pid = undefined
-    this.runner = undefined
+  }
+
+  /**
+   * With `overrun`, other runs of the process can be active when one of them exits. The process is not finished
+   * until all of them are.
+   */
+  private isStillRunning(message: string): boolean {
+    if (this.runners.size === 0) return false
+    this.pup.logger.log("finished", `${message}, ${this.runners.size} still running`, this.config)
+    // The run that exited may have been the one starting
+    if (this.status === ApiProcessState.STARTING) this.setStatus(ApiProcessState.RUNNING)
+    return true
   }
 
   /**
@@ -261,7 +287,10 @@ class Process {
       this.watcher.stop()
     }
 
-    if (!this.runner) {
+    // Cancel a start that is waiting for the process to exit, restart() sets it again
+    this.pendingRestartReason = undefined
+
+    if (this.runners.size === 0) {
       return false
     }
 
@@ -319,8 +348,8 @@ class Process {
    * @returns {boolean} - Returns true if the runner was killed successfully, false otherwise.
    */
   private killRunner = (reason: string, signal: Deno.Signal = "SIGTERM"): boolean => {
-    if (this.runner) {
-      this.runner.kill(signal)
+    if (this.runners.size > 0) {
+      for (const runner of this.runners) runner.kill(signal)
       this.pup.logger.log("stop", `Process stopped, reason: ${reason}`, this.config)
       this.setStatus(ApiProcessState.STOPPING)
       this.restarts = 0
@@ -417,17 +446,21 @@ class Process {
     const config = this.pup.configuration.watcher
     const watcher = new Watcher({ ...config, paths })
     this.watcher = watcher
-    for await (const watchEvent of watcher) {
-      if (watchEvent.some((_) => _.type.includes("modify"))) {
-        this.pup.logger.log("watcher", "File change detected", this.config)
-        this.pup.events.emit("process_watch", {
-          at: new Date(),
-          status: this.getStatus(),
-        })
-        this.restarts = 0
-        this.stop("restart")
-        // Restart will be handled by watchdog
+    try {
+      for await (const watchEvent of watcher) {
+        if (watchEvent.some((_) => _.type.includes("modify"))) {
+          this.pup.logger.log("watcher", "File change detected", this.config)
+          this.pup.events.emit("process_watch", {
+            at: new Date(),
+            status: this.getStatus(),
+          })
+          this.restarts = 0
+          this.stop("restart")
+          // Restart will be handled by watchdog
+        }
       }
+    } catch (e) {
+      this.pup.logger.error("watcher", `Could not watch '${paths.join("', '")}', changes will not restart the process: ${e instanceof Error ? e.message : "Unknown"}`, this.config)
     }
   }
 

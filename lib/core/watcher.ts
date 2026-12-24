@@ -36,6 +36,7 @@ export class Watcher implements AsyncIterable<FileEvent[]> {
   private config: WatcherConfig
   private stopWatching = false
   private watcher?: Deno.FsWatcher
+  private error?: unknown
 
   constructor(config: WatcherConfig = {}) {
     this.config = config
@@ -100,6 +101,8 @@ export class Watcher implements AsyncIterable<FileEvent[]> {
       }))
       this.reset()
     }
+    // Watching failed, for example because a path does not exist
+    if (this.error) throw this.error
   }
 
   [Symbol.asyncIterator](): AsyncIterator<FileEvent[]> {
@@ -135,7 +138,12 @@ export class Watcher implements AsyncIterable<FileEvent[]> {
       }
     }
 
-    run()
+    run().catch((e) => {
+      // Errors caused by closing the watcher are expected
+      if (this.stopWatching) return
+      this.error = e
+      this.stop()
+    })
 
     while (!this.stopWatching) {
       debounce()
