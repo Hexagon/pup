@@ -208,8 +208,8 @@ test("LoadBalancer HTTP - marks an unreachable backend as down, but not when cli
       await response.body?.cancel()
       statuses.push(response.status)
     }
-    // Every other request fails until the backend is marked as down after five failures
-    assertEquals(statuses.filter((status) => status === 502).length, 5)
+    // Requests for the unreachable backend are sent to the other one, until it is marked as down after five failures
+    assertEquals(statuses.filter((status) => status !== 200).length, 0)
     assertEquals(loadBalancer.backends.map((backend) => backend.up), [true, false])
 
     // Disconnect in the middle of a request body, more times than it takes to mark a backend as down
@@ -224,5 +224,54 @@ test("LoadBalancer HTTP - marks an unreachable backend as down, but not when cli
   } finally {
     loadBalancer.close()
     await backendServer.shutdown()
+  }
+})
+
+test("LoadBalancer HTTP - sends requests with a body to a reachable backend, and only once", async () => {
+  const backendPort = 8097
+  const lbPort = 8098
+  const received: string[] = []
+  const backendServer = Deno.serve({
+    port: backendPort,
+    hostname: "127.0.0.1",
+    onListen: () => {},
+    handler: async (req) => {
+      received.push(await req.text())
+      return new Response("ok")
+    },
+  })
+  const loadBalancer = new LoadBalancer(
+    [{ host: "127.0.0.1", port: 8099 }, { host: "127.0.0.1", port: backendPort }],
+    BalancingStrategy.ROUND_ROBIN,
+    120,
+    loggerCallback,
+    LoadBalancerType.HTTP,
+  )
+  loadBalancer.start(lbPort)
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  try {
+    for (const body of ["a", "b", "c"]) {
+      const response = await fetch(`http://127.0.0.1:${lbPort}/`, { method: "POST", body })
+      await response.body?.cancel()
+      assertEquals(response.status, 200)
+    }
+    assertEquals(received, ["a", "b", "c"])
+  } finally {
+    loadBalancer.close()
+    await backendServer.shutdown()
+  }
+})
+
+test("LoadBalancer HTTP - answers 503 when no backend is reachable", async () => {
+  const lbPort = 8098
+  const loadBalancer = new LoadBalancer([{ host: "127.0.0.1", port: 8099 }], BalancingStrategy.ROUND_ROBIN, 120, loggerCallback, LoadBalancerType.HTTP)
+  loadBalancer.start(lbPort)
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  try {
+    const response = await fetch(`http://127.0.0.1:${lbPort}/`)
+    await response.body?.cancel()
+    assertEquals(response.status, 503)
+  } finally {
+    loadBalancer.close()
   }
 })

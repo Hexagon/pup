@@ -98,16 +98,37 @@ export class LoadBalancer {
     return timer
   }
 
-  private async proxy(client: Deno.Conn, backend: InternalBackend): Promise<void> {
-    let targetConn
-    try {
-      targetConn = await Deno.connect(backend)
+  private async proxy(client: Deno.Conn): Promise<void> {
+    for (const backend of this.backendCandidates(client)) {
+      let targetConn
+      try {
+        targetConn = await Deno.connect(backend)
+      } catch (_e) {
+        this.handleConnectionFailure(backend)
+        continue
+      }
+      this.markBackendAsUp(backend)
       this.updateBackendConnectionStatus(backend, true)
-    } catch (_e) {
-      this.handleConnectionFailure(backend)
+      await this.handleProxyCommunication(client, targetConn, backend)
       return
     }
-    await this.handleProxyCommunication(client, targetConn, backend)
+
+    // Nothing to connect to, do not leave the client waiting
+    this.loggerCallback("warn", "loadbalancer", "No available backend for client")
+    try {
+      client.close()
+    } catch (_e) { /* Ignore, already closed */ }
+  }
+
+  /**
+   * Backends in the order they should be tried: the one selected by the strategy, then the others that are up. Backends
+   * marked as down come last, as they may be back before the next validation.
+   */
+  private backendCandidates(client: Deno.Conn): InternalBackend[] {
+    const selected = this.selectBackend(client)
+    const start = selected ? this.backends.indexOf(selected) : 0
+    const ordered = [...this.backends.slice(start), ...this.backends.slice(0, start)]
+    return [...ordered.filter((b) => b.up), ...ordered.filter((b) => !b.up)]
   }
 
   public updateBackendConnectionStatus(backend: InternalBackend, isConnected: boolean): void {
@@ -123,7 +144,7 @@ export class LoadBalancer {
 
   private handleConnectionFailure(backend: InternalBackend): void {
     backend.failedTransmissions++ // Increment failed transmissions
-    if (backend.failedTransmissions >= 5) { // Check if backend should be marked as down
+    if (backend.up && backend.failedTransmissions >= 5) { // Check if backend should be marked as down
       backend.up = false
       this.loggerCallback("warn", "loadbalancer", `Backend ${backend.host}:${backend.port} marked as down`)
     }
@@ -163,13 +184,18 @@ export class LoadBalancer {
       try {
         const connection = await Deno.connect(backend)
         connection.close()
-        if (!backend.up) {
-          backend.up = true
-          this.loggerCallback("warn", "loadbalancer", `Backend ${backend.host}:${backend.port} marked as up`)
-        }
+        this.markBackendAsUp(backend)
       } catch (_err) {
         this.markBackendAsDown(backend)
       }
+    }
+  }
+
+  private markBackendAsUp(backend: InternalBackend): void {
+    if (!backend.up) {
+      backend.up = true
+      backend.failedTransmissions = 0
+      this.loggerCallback("warn", "loadbalancer", `Backend ${backend.host}:${backend.port} marked as up`)
     }
   }
 
@@ -241,15 +267,17 @@ export class LoadBalancer {
   }
 
   private async startTcpServer(port: number): Promise<void> {
-    this.listener = Deno.listen({ port })
-    for await (const client of this.listener) {
-      const backend = this.selectBackend(client)
-      if (backend) {
-        this.proxy(client, backend)
-      } else {
-        this.loggerCallback("warn", "loadbalancer", "No available backend for client")
-        client.close()
+    const listener = Deno.listen({ port })
+    this.listener = listener
+    try {
+      for await (const client of listener) {
+        this.proxy(client)
       }
+    } finally {
+      // Release the port if accepting connections failed, so that start() can be called again
+      try {
+        listener.close()
+      } catch (_e) { /* Ignore, already closed by close() */ }
     }
   }
 
@@ -266,22 +294,31 @@ export class LoadBalancer {
     // Select backend using round-robin or other strategy
     // For HTTP, we need to create a mock connection object for IP hash strategy
     const mockConn = this.createMockConn(remoteAddr)
-    const backend = this.selectBackend(mockConn)
+    // Requests that may change something, or have a body, can not be sent twice. Check the backend before sending those.
+    const canBeRepeated = !req.body && ["GET", "HEAD", "OPTIONS"].includes(req.method)
 
-    if (!backend) {
-      this.loggerCallback("warn", "loadbalancer", "No available backend for HTTP request")
-      return new Response("Service Unavailable", { status: 503 })
+    for (const backend of this.backendCandidates(mockConn)) {
+      if (!canBeRepeated && !await this.isReachable(backend)) {
+        this.handleConnectionFailure(backend)
+        continue
+      }
+      try {
+        // Forward the request to the backend
+        const response = await this.forwardHttpRequest(req, backend, remoteAddr)
+        this.markBackendAsUp(backend)
+        return response
+      } catch (error) {
+        // A request also fails when the client disconnects, only count it if the backend can not be reached
+        const reachable = await this.isReachable(backend)
+        if (!reachable) this.handleConnectionFailure(backend)
+        if (!reachable && canBeRepeated) continue
+        this.loggerCallback("error", "loadbalancer", `HTTP proxy error: ${error}`)
+        return new Response("Bad Gateway", { status: 502 })
+      }
     }
 
-    try {
-      // Forward the request to the backend
-      return await this.forwardHttpRequest(req, backend, remoteAddr)
-    } catch (error) {
-      // A request also fails when the client disconnects, only count it if the backend can not be reached
-      if (!await this.isReachable(backend)) this.handleConnectionFailure(backend)
-      this.loggerCallback("error", "loadbalancer", `HTTP proxy error: ${error}`)
-      return new Response("Bad Gateway", { status: 502 })
-    }
+    this.loggerCallback("warn", "loadbalancer", "No available backend for HTTP request")
+    return new Response("Service Unavailable", { status: 503 })
   }
 
   private async isReachable(backend: InternalBackend): Promise<boolean> {
