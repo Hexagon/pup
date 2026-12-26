@@ -13,6 +13,9 @@ All notable changes to this project will be documented in this section.
 
 - fix(upgrade): `pup upgrade --channel prerelease` no longer installs a prerelease that is older than the installed version. Use `--version` to downgrade
   ([#152](https://github.com/Hexagon/pup/issues/152))
+- fix(core): A damaged status store is moved to `.main.status.db.corrupt` and a new one is created, instead of an error being printed every second. Other errors when writing the status are printed at
+  most every 20 seconds ([#151](https://github.com/Hexagon/pup/issues/151))
+- docs: Correct the configuration defaults, add the missing ones, and point `$schema` to the schema on GitHub, as deno.land/x is discontinued ([#156](https://github.com/Hexagon/pup/issues/156))
 
 ## [1.0.8] - 2026-12-24
 

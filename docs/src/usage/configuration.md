@@ -62,25 +62,28 @@ You need to specify one of these for each process, else the process will never s
 
 ### Restart policy
 
-- `restart` (optional): A string specifying when the process should be restarted. Allowed values: "always" or "error".
+- `restart` (optional): A string specifying when the process should be restarted. Allowed values: "always" or "error". Default: "always" for processes using `autostart` or `watch`, other processes are
+  not restarted.
 - `restartDelayMs` (optional): A number specifying the initial delay (in milliseconds) before restarting the process. Default: 10000ms (10 seconds), or 500ms when watching files.
 - `restartBackoffMs` (optional): A number specifying the maximum delay (in milliseconds) for exponential backoff when a process fails repeatedly. When set, the restart delay will double after each
   consecutive failure, starting from `restartDelayMs` and capping at `restartBackoffMs`. This prevents rapid restart loops that can exhaust system resources. If not set, restarts use a fixed delay.
-- `restartLimit` (optional): A number specifying the maximum number of restarts allowed for the process.
+- `restartLimit` (optional): A number specifying the maximum number of restarts allowed for the process. Default: no limit.
 
 ### Stop/restart policy
 
 - `terminate` (optional): A cron expression specifying when the process should terminate. Combined with `restart: "always"` this effectively restarts the process on a cron schedule.
-- `terminateGracePeriod` (optional): A number specifying how many seconds to wait for a process to finish by itself before actually asking it to terminate.
-- `terminateTimeout` (optional): A number specifying how many seconds to wait for a process to terminate before killing it.
+- `terminateGracePeriod` (optional): A number specifying how many seconds to wait for a process to finish by itself before actually asking it to terminate. Default: the global `terminateGracePeriod`,
+  or 0.
+- `terminateTimeout` (optional): A number specifying how many seconds to wait for a process to terminate before killing it. Default: the global `terminateTimeout`, or 30.
 
 ### Clustering
 
 - `cluster` (optional): An object specifying options to run this process in multiple instances, more on this at [6. Clusters and Load Balancer](scaling.md)
-  - `instances`: The number of instances to run using this configuration.
+  - `instances`: The number of instances to run using this configuration. Default: 1.
   - `startPort` (optional): A number specifying the port on which each instance should listen. This is incremented for each instance and passed by environment variable `PUP_CLUSTER_PORT`.
   - `commonPort` (optional): A number specifying a common port for all instances, opened by the built in load balancer.
-  - `strategy` (optional): Load balancing strategy, should be set to "round-robin", "least-connections" or "ip-hash".
+  - `strategy` (optional): Load balancing strategy, should be set to "round-robin", "least-connections" or "ip-hash". Default: "round-robin".
+  - `balancerType` (optional): Type of load balancer, "tcp" or "http". Default: "tcp". See [Clusters and Load Balancer](scaling.md) for the differences.
 
 ## Global configuration
 
@@ -92,20 +95,22 @@ You can define global configuration options that apply to all processes. In addi
 - `logger`: An object containing global logger configuration options.
 - `watcher`: An object containing global watcher configuration options.
 - `plugins`: An array containing configurations for all plugins that should be enabled.
+- `terminateTimeout`: Number of seconds to wait for a process to terminate before killing it, for processes that do not set their own. Default: 30.
+- `terminateGracePeriod`: Number of seconds to wait for a process to finish by itself before asking it to terminate, for processes that do not set their own. Default: 0.
 
 ### Logger
 
 The global logger configuration allows you to control the logging settings for pup, and the defaults of each process. To use the global logger, include the following properties within your
 configuration file:
 
-- `console` (boolean): Set to true to enable logging to the console. Default is false.
+- `console` (boolean): Set to true to enable logging to the console. Default is true.
 - `stdout` (string): The file path to write standard output logs.
 - `stderr` (string): The file path to write standard error logs. If omitted, stderr is written to the file specified by `stdout`.
-- `decorateFiles` (boolean): Set to true to enable decoration in the output files. Default is false.
-- `decorate` (boolean): **Only available in global scope.** Set to true to enable decoration in the logs. Default is false.
-- `colors` (boolean): **Only available in global scope.** Set to true to enable colored output. Default is false.
-- `internalLogHours` (number): **Only available in global scope.** Keep internal logs and metrics (used for `pup logs` and varius plugins for selected number of hours. Lowest value is 0 (disable
-  interna logging) and highest valid value is 366 (two weeks).
+- `decorateFiles` (boolean): Set to true to enable decoration in the output files. The global default is the value of `decorate`, the default for the log files of a process is false.
+- `decorate` (boolean): **Only available in global scope.** Set to true to enable decoration in the logs. Default is true.
+- `colors` (boolean): **Only available in global scope.** Set to true to enable colored output. Default is true.
+- `internalLogHours` (number): **Only available in global scope.** Keep internal logs and metrics (used for `pup logs` and various plugins) for selected number of hours. Default is 48. Lowest value is
+  0 (disable internal logging) and highest valid value is 366 (about 15 days).
 
 Most options can be used in both the global scope logger, and for each process like:
 
@@ -143,7 +148,7 @@ Enable watcher in the process configuration using `watch: ["paths","to","watch"]
 
 To change default behavior of the global watcher, use the following properties within your configuration file:
 
-- `interval` (number): The interval (in milliseconds) at which the watcher checks for file changes. Default is `1000`.
+- `interval` (number): The interval (in milliseconds) at which the watcher checks for file changes. Default is `350`.
 - `exts` (array of strings): The file extensions to watch. Default is `["ts", "tsx", "js", "jsx", "json"]`.
 - `match` (array of strings): The patterns to match for watched files. Default is `["**/*.*"]`.
 - `skip` (array of strings): The patterns to exclude from watching. Default is `["**/.git/**"]`.
@@ -152,7 +157,7 @@ To change default behavior of the global watcher, use the following properties w
 {
   /* This entire section is optional, the defaults are shown below */
   "watcher": {
-    "interval": 100, // default
+    "interval": 350, // default
     "exts": ["ts", "tsx", "js", "jsx", "json"], // default
     "match": ["**/*.*"], // default
     "skip": ["**/.git/**"] // default
@@ -210,8 +215,8 @@ If you want Intellisense and code completion for `pup.json`/`pup.jsonc` in VS Co
 
 ```json
 {
-  "$schema": "https://deno.land/x/pup/docs/pup.schema.json",
-  "processes: [
+  "$schema": "https://raw.githubusercontent.com/Hexagon/pup/main/docs/pup.schema.json",
+  "processes": [
     /*...*/
   ]
 }
@@ -229,7 +234,7 @@ It should look something like this:
         "/pup.json",
         "/pup.jsonc"
       ],
-      "url": "https://deno.land/x/pup/docs/pup.schema.json"
+      "url": "https://raw.githubusercontent.com/Hexagon/pup/main/docs/pup.schema.json"
     }
   ]
 }
