@@ -174,6 +174,12 @@ export async function upgrade(
     } else {
       // Select latest version from the channel if no version is specified
       requestedVersion = (channel as Version[])[0]
+
+      // The latest prerelease can be older than the installed version, only downgrade to it when asked for by version
+      if (channelName === "prerelease" && !freshInstall && lessThan(parse(requestedVersion.version), parse(Application.version))) {
+        console.log(`\nThere is no newer prerelease. The latest is ${requestedVersion.version}, and ${Application.version} is installed.\n`)
+        exit(0)
+      }
     }
   }
 
