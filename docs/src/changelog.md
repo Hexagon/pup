@@ -9,7 +9,7 @@ nav_order: 13
 
 All notable changes to this project will be documented in this section.
 
-## [Unreleased]
+## [1.0.9] - 2026-12-26
 
 - fix(upgrade): `pup upgrade --channel prerelease` no longer installs a prerelease that is older than the installed version. Use `--version` to downgrade
   ([#152](https://github.com/Hexagon/pup/issues/152))

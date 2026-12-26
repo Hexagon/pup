@@ -98,7 +98,7 @@ RUN mkdir /app
 COPY . /app/
 
 # Install pup - Pin this url to a specific version in production
-RUN ["deno","install","-Afrn","pup", "jsr:@pup/pup@1.0.8"]
+RUN ["deno","install","-Afrn","pup", "jsr:@pup/pup@1.0.9"]
 
 # Go!
 ENTRYPOINT ["sh", "-c", "cd /app && pup run"]
