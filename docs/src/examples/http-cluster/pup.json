@@ -1,5 +1,5 @@
 {
-  "$schema": "https://pup.56k.guru/schema.json",
+  "$schema": "https://raw.githubusercontent.com/Hexagon/pup/main/docs/pup.schema.json",
   "name": "http-cluster-example",
   "processes": [
     {
