@@ -7,6 +7,7 @@
 import { denoInstallCommand, getVersions, protectCmdShim, windowsShimPath } from "../../lib/cli/upgrade.ts"
 import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert"
 import { test } from "@cross/test"
+import { join, resolve } from "@std/path"
 
 const INVENTORY = {
   canary_url: "https://example.invalid/pup.ts",
@@ -84,6 +85,48 @@ for (const [command, expected] of [["upgrade", "Could not upgrade pup"], ["updat
     }).output()
     assertEquals(code, 1)
     assertStringIncludes(new TextDecoder().decode(stderr), expected)
+  })
+}
+
+/**
+ * Runs a pup command against an inventory where `prerelease` is the latest prerelease. Deno is not allowed
+ * to start subprocesses, so an installation is announced ("Running: ...") but never carried out.
+ */
+async function runWithPrerelease(prerelease: string, args: string[]) {
+  const dir = await Deno.makeTempDir()
+  try {
+    const entry = { ...INVENTORY.prerelease[0], version: prerelease, url: `jsr:@pup/pup@${prerelease}` }
+    await Deno.writeTextFile(join(dir, "versions.json"), JSON.stringify({ ...INVENTORY, prerelease: [entry] }))
+    const { code, stdout, stderr } = await new Deno.Command(Deno.execPath(), {
+      args: ["run", "--allow-read", "--allow-write", "--allow-env", "--allow-sys", "--allow-ffi", "--deny-run", "--no-prompt", resolve("pup.ts"), ...args, "--local"],
+      cwd: dir,
+      env: { DENO_INSTALL_ROOT: dir },
+    }).output()
+    const decoder = new TextDecoder()
+    return { code, output: decoder.decode(stdout) + decoder.decode(stderr) }
+  } finally {
+    await Deno.remove(dir, { recursive: true })
+  }
+}
+
+test("'pup upgrade --channel prerelease' does not install a prerelease older than the installed version", async () => {
+  const { code, output } = await runWithPrerelease("0.0.1-dev.0", ["upgrade", "--channel", "prerelease"])
+  assertStringIncludes(output, "There is no newer prerelease")
+  assertEquals(output.includes("Running:"), false)
+  assertEquals(code, 0)
+})
+
+for (
+  const [description, prerelease, args] of [
+    ["'pup upgrade --channel prerelease' installs a newer prerelease", "999.0.0-dev.0", ["upgrade", "--channel", "prerelease"]],
+    ["'pup upgrade --version' can downgrade to an older prerelease", "0.0.1-dev.0", ["upgrade", "--channel", "prerelease", "--version", "0.0.1-dev.0"]],
+    ["'pup setup --channel prerelease' installs the latest prerelease even if it is older", "0.0.1-dev.0", ["setup", "--channel", "prerelease"]],
+  ] as [string, string, string[]][]
+) {
+  test(description, async () => {
+    const { output } = await runWithPrerelease(prerelease, args)
+    assertStringIncludes(output, "Running:")
+    assertStringIncludes(output, `jsr:@pup/pup@${prerelease}`)
   })
 }
 

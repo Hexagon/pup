@@ -9,6 +9,11 @@ nav_order: 13
 
 All notable changes to this project will be documented in this section.
 
+## [Unreleased]
+
+- fix(upgrade): `pup upgrade --channel prerelease` no longer installs a prerelease that is older than the installed version. Use `--version` to downgrade
+  ([#152](https://github.com/Hexagon/pup/issues/152))
+
 ## [1.0.8] - 2026-12-24
 
 - fix(cli): `pup run` stops its processes and shuts down cleanly on `SIGTERM` (`systemctl stop`, `docker stop`, `kill`) instead of exiting right away and leaving them running. If your container
