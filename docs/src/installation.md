@@ -38,7 +38,8 @@ pup upgrade
 The `upgrade` command support the following parameters:
 
 - `--version`: Install, upgrade, or downgrade to a specific version.
-- `--channel <channel>`: Defaults to stable, but you can also install the `prerelease` or `canary` channel.
+- `--channel <channel>`: Defaults to stable, but you can also install the `prerelease` or `canary` channel. If the latest prerelease is older than the installed version, nothing is installed. Use
+  `--version` to downgrade.
 - `--all-permissions`: This flag grants Pup full permissions, diverging from the principle of least privilege, which is the default behavior. Use this cautiously due to potential security
   implications. It's important to note that this setting is exclusive to Pup; every child process initiated retains its own distinct permissions as configured, respecting their individual least
   privilege settings.

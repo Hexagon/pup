@@ -1,6 +1,6 @@
 {
   // Completely optional: Include $schema to get auto completion in VS Code etc...
-  "$schema": "https://deno.land/x/pup/docs/pup.schema.json",
+  "$schema": "https://raw.githubusercontent.com/Hexagon/pup/main/docs/pup.schema.json",
 
   // Instance name
   "name": "pup-basic-example",
@@ -32,7 +32,7 @@
       },
       "pidFile": "kept-alive-server.pid", // Write pid to file, default undefined
       "autostart": true, // default undefined, process will not autostart by default
-      "restart": "always", // default undefined, process will not restart by default
+      "restart": "always", // default "always" with autostart or watch, otherwise the process will not restart
       "restartDelayMs": 10000 // default 10000
     },
     {

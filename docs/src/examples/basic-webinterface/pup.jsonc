@@ -29,7 +29,7 @@
       },
       "pidFile": "kept-alive-server.pid", // Write pid to file, default undefined
       "autostart": true, // default undefined, process will not autostart by default
-      "restart": "always", // default undefined, process will not restart by default
+      "restart": "always", // default "always" with autostart or watch, otherwise the process will not restart
       "restartDelayMs": 10000 // default 10000
     },
     {
