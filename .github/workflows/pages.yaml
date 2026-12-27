@@ -30,7 +30,7 @@ jobs:
       - name: Install ombryt
         uses: Hexagon/ombryt@v0
         with:
-          version: 0.8.0
+          version: 0.9.0
 
       - name: Build docs
         run: ombryt -C docs build --strict
@@ -48,4 +48,4 @@ jobs:
       id-token: write
     with:
       path: docs
-      version: 0.8.0
+      version: 0.9.0
