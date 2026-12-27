@@ -35,6 +35,11 @@
     "publish-npm": "deno task build && cd npm && npm publish"
   },
 
+  "minimumDependencyAge": {
+    "age": "P1D",
+    "exclude": ["jsr:@cross/*", "jsr:@hexagon/*", "jsr:@pup/*"]
+  },
+
   "imports": {
     "@cross/deepmerge": "jsr:@cross/deepmerge@~1.0.0",
     "@cross/env": "jsr:@cross/env@~1.0.3",

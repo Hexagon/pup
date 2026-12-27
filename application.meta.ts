@@ -27,7 +27,7 @@ const Application = {
   canary_url: "https://raw.githubusercontent.com/Hexagon/pup/refs/heads/dev/pup.ts",
   deno: "2.0.0", /* Minimum stable version of Deno required to run Pup (without --unstable-* flags)  */
   deno_unstable: "2.0.0", /* Minimum version of Deno required to run Pup (with --unstable-* flags) */
-  repository: "https://github.com/hexagon/pup",
+  repository: "https://github.com/Hexagon/pup",
   changelog: "https://pup.56k.guru/changelog/",
   permissions: [
     "--allow-env",

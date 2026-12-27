@@ -1,0 +1,68 @@
+name: Publish to npm
+
+# The npm package trusts this workflow by its file name (npm trusted publishing), so there is no npm token.
+# Renaming this file requires a new trusted publisher at https://www.npmjs.com/package/@hexagon/pup/access
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v5
+
+      - name: Use Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Use Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Build and pack
+        run: deno task build-npm && cd npm && npm pack
+
+      - name: Check that the package works and has the version of the release
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          npm install -g ./npm/hexagon-pup-*.tgz
+          cd "$RUNNER_TEMP"
+          pup --version | tee version.txt
+          grep -qxF "pup ${TAG#v}" version.txt
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: npm/hexagon-pup-*.tgz
+          if-no-files-found: error
+
+  # Separate job, so that no dependency runs with permission to publish
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: Use Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Download the package
+        uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+
+      # tools/build-npm.ts sets the dist-tag, `latest` or `prerelease`, in publishConfig. npm logs `latest` for both.
+      - name: Publish
+        run: npm publish ./hexagon-pup-*.tgz
