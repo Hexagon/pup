@@ -6,7 +6,7 @@
 
 import type { Configuration } from "../../lib/core/configuration.ts"
 import { Pup } from "../../lib/core/pup.ts"
-import { Runner } from "../../lib/core/runner.ts"
+import { buildProcessEnv, Runner } from "../../lib/core/runner.ts"
 import { delay } from "@std/async"
 import { assertEquals } from "@std/assert"
 import { test } from "@cross/test"
@@ -110,4 +110,42 @@ test("Runner reports the real exit code of a failing process", async () => {
   assertEquals(testProcess.getStatus().status, ApiProcessState.ERRORED)
 
   await pup.terminate(0)
+})
+
+test("Runner matches Windows environment names case-insensitively before appending to PATH", () => {
+  const options = { excludeEnv: ["Path", "Debug"], path: "extra" }
+  const parent = { PATH: "parent", DEBUG: "on" }
+  assertEquals(buildProcessEnv(parent, options, true), { PATH: "extra" })
+  assertEquals(buildProcessEnv(parent, { ...options, env: { pAtH: "child", debug: "off" } }, true), { PATH: "child;extra", DEBUG: "off" })
+  assertEquals(buildProcessEnv({ Path: "parent" }, { path: "extra" }, true), { PATH: "parent;extra" })
+  assertEquals(parent, { PATH: "parent", DEBUG: "on" })
+})
+
+test("Runner keeps differently cased environment names separate outside Windows", () => {
+  const parent = { PATH: "parent", Path: "other" }
+  const options = { excludeEnv: ["Path"], env: { path: "child" }, path: "extra" }
+  assertEquals(buildProcessEnv(parent, options, false), { PATH: "parent:extra", path: "child" })
+})
+
+test("Runner excludes selected inherited variables before applying process overrides", async () => {
+  const key = "Pup_Test_Inherited"
+  const previous = Deno.env.get(key)
+  const process = {
+    id: "test-exclude-env",
+    cmd: `deno eval "if (Deno.env.has('${key}') || Deno.env.get('PUP_TEST_OVERRIDE') !== 'child') Deno.exit(1)"`,
+    excludeEnv: [key, "PUP_TEST_OVERRIDE"],
+    env: { PUP_TEST_OVERRIDE: "child" },
+  }
+  const pup = new Pup({ processes: [process] })
+  await pup.init()
+  try {
+    Deno.env.set(key, "parent")
+    const result = await new Runner(pup, process).run(() => {})
+    assertEquals(result.code, 0)
+    assertEquals(Deno.env.get(key), "parent")
+  } finally {
+    if (previous === undefined) Deno.env.delete(key)
+    else Deno.env.set(key, previous)
+    await pup.terminate(0)
+  }
 })
