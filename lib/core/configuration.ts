@@ -88,6 +88,7 @@ interface ProcessConfiguration {
   cmd?: string
   worker?: string[]
   env?: Record<string, string>
+  excludeEnv?: string[]
   cwd?: string
   path?: string
   cluster?: ClusterConfiguration
@@ -145,6 +146,7 @@ const ConfigurationSchema = z.object({
       worker: z.optional(z.array(z.string())),
       cwd: z.optional(z.string()),
       env: z.optional(z.record(z.string(), z.string())),
+      excludeEnv: z.optional(z.array(z.string().min(1))),
       cluster: z.optional(z.object({
         instances: z.number().min(0).max(65535).default(1),
         commonPort: z.number().min(1).max(65535).optional(),

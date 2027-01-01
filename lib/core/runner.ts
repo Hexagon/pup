@@ -10,10 +10,25 @@ import { TextLineStream } from "@std/streams"
 import { BaseRunner, type RunnerCallback, type RunnerResult } from "../types/runner.ts"
 import { $, type CommandChild } from "dax-sh"
 import { getAllEnv } from "@cross/env"
-import { deepMerge } from "@cross/deepmerge"
 import { CurrentOS, OperatingSystem } from "@cross/runtime"
 import { GenerateToken } from "../common/token.ts"
 import { DEFAULT_REST_API_HOSTNAME } from "./configuration.ts"
+
+/** Apply process options using the same environment key casing as Dax. */
+function buildProcessEnv(
+  inherited: Record<string, string | undefined>,
+  config: Pick<ProcessConfiguration, "excludeEnv" | "env" | "path">,
+  windows = CurrentOS === OperatingSystem.Windows,
+): Record<string, string | undefined> {
+  const key = (name: string) => windows ? name.toUpperCase() : name
+  const env: Record<string, string | undefined> = Object.create(null)
+  for (const [name, value] of Object.entries(inherited)) env[key(name)] = value
+  for (const name of config.excludeEnv ?? []) delete env[key(name)]
+  for (const [name, value] of Object.entries(config.env ?? {})) env[key(name)] = value
+
+  if (config.path) env.PATH = env.PATH ? [env.PATH, config.path].join(windows ? ";" : ":") : config.path
+  return env
+}
 
 /**
  * Represents a task runner that executes tasks as regular processes.
@@ -115,13 +130,7 @@ class Runner extends BaseRunner {
    * @returns The environment configuration.
    */
   private async createEnvironmentConfig(): Promise<Record<string, string | undefined>> {
-    // Start with current environment
-    let env = getAllEnv() || {}
-
-    // Transfer environment variables from process config .env
-    if (this.processConfig.env) {
-      env = deepMerge(env, this.processConfig.env)
-    }
+    const env = buildProcessEnv(getAllEnv(), this.processConfig)
 
     // Append/overwrite
     // - PUP_PROCESS_ID
@@ -139,22 +148,6 @@ class Runner extends BaseRunner {
       env.PUP_API_TOKEN = await GenerateToken(await this.pup.secret?.load(), { consumer: "telemetry-" + this.processConfig.id }, new Date().getTime() + (365 * 24 * 60 * 60 * 1000))
     }
 
-    // Transfer path from process config if specified
-    if (this.processConfig.path) {
-      const paths = []
-      if (env.PATH) {
-        paths.push(env.PATH)
-      }
-      if (this.processConfig.path) {
-        paths.push(this.processConfig.path)
-      }
-      if (paths.length > 0) {
-        // Use ; as path separator in Windows, : in others
-        const pathSeparator = CurrentOS === OperatingSystem.Windows ? ";" : ":"
-        env.PATH = paths.join(pathSeparator)
-      }
-    }
-
     return env
   }
 
@@ -169,6 +162,8 @@ class Runner extends BaseRunner {
     let child = $.raw`${this.processConfig.cmd!}`.stdout("piped").stderr("piped").noThrow()
 
     if (this.processConfig.cwd) child = child.cwd(this.processConfig.cwd)
+    // Otherwise Dax would re-inherit excluded variables, possibly with different casing.
+    if (this.processConfig.excludeEnv?.length) child = child.clearEnv()
     if (env) child = child.env(env)
 
     return child
@@ -204,4 +199,4 @@ class Runner extends BaseRunner {
   }
 }
 
-export { Runner }
+export { buildProcessEnv, Runner }

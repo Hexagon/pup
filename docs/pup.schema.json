@@ -140,6 +140,13 @@
                   "type": "string"
                 }
               },
+              "excludeEnv": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
               "cluster": {
                 "type": "object",
                 "properties": {

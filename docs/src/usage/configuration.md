@@ -45,9 +45,10 @@ Here's a list of available configuration options for each process:
 - `cmd` (optional): A string containing the full command to run, supporting common shell features such as `&&` for chaining through [dax](https://github.com/dsherret/dax).
 - `worker` (optional): A string containing the worker script as first entry.
 - `cwd` (optional): The working directory for the process.
-- `env` (optional): An object containing extended environment variables for the process. This will **override** environment variables conflicting with existing ones, except `PATH` that will be
-  **appended**.
-- `path` (optional): Extra paths that will be **appended** to `PATH` for this process, this is a shortcut for adding `PATH` to the `env`-option.
+- `excludeEnv` (optional): Names of inherited environment variables to omit from a `cmd` process, for example `"excludeEnv": ["DEBUG", "NODE_OPTIONS"]`. Names are case-insensitive on Windows. Explicit
+  `env` values and Pup's own process variables are applied afterwards.
+- `env` (optional): Environment variables to set for the process. These **override** inherited values, including `PATH`.
+- `path` (optional): Extra paths to **append** to the resulting `PATH`. If you exclude `PATH` without setting it in `env`, only these paths are used.
 - `pidFile` (optional): The path to the file where the process ID (PID) will be stored.
 - `timeout` (optional): A number specifying the maximum time (in seconds) that the process is allowed to run before it's terminated.
 - `overrun` (optional): A boolean indicating whether a new instance of the process is allowed to start if the previous instance is still running. Default: false.
